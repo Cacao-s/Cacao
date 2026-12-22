@@ -1,5 +1,5 @@
 -- Cacao schema version 1
--- 唯一來源：Android（SQLDelight）與 Phase 2 iOS（GRDB）共用。規則見 docs/data-model.md。
+-- 唯一來源：Android（SQLDelight）與 Phase 2 iOS（GRDB）共用。規則見 data-model.md。
 -- 版本號由各平台的 migration 執行器寫入 PRAGMA user_version，不寫在這個檔案裡。
 
 CREATE TABLE member (

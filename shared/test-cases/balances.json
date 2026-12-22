@@ -1,5 +1,5 @@
 {
-  "description": "餘額、可出金額、瀑布填充的共用測試案例。Android 與 iOS 的單元測試都跑這一份。規則見 docs/data-model.md〈推算規則〉。",
+  "description": "餘額、可出金額、瀑布填充的共用測試案例。Android 與 iOS 的單元測試都跑這一份。規則見 data-model.md〈推算規則〉。",
   "cases": [
     {
       "name": "收入、出金、錢包支出",

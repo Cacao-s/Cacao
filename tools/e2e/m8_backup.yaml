@@ -1,5 +1,5 @@
 # M8 備份：匯出備份檔（系統存檔畫面）→ 改資料 → 匯入備份檔（整個取代）→ 資料回到匯出時
-# Google 雲端硬碟需要有 Google Play 的裝置與 OAuth 設定，不在這條流程裡（見 docs/progress.md M11）
+# Google 雲端硬碟需要有 Google Play 的裝置與 OAuth 設定，不在這條流程裡（見 progress.md M11）
 appId: com.ruru.cacao
 ---
 - runFlow: subflows/new_family.yaml

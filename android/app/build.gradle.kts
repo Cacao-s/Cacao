@@ -35,7 +35,7 @@ android {
         versionName = "0.1.3"
     }
 
-    // 上傳金鑰放 repo 外，路徑與密碼寫在本機 keystore.properties（不進 git，見 docs/release-guide.md）
+    // 上傳金鑰放 repo 外，路徑與密碼寫在本機 keystore.properties（不進 git，見 release-guide.md）
     val keystoreFile = rootProject.file("keystore.properties")
     signingConfigs {
         if (keystoreFile.exists()) {
