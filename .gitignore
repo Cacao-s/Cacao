@@ -17,3 +17,6 @@ keystore.properties
 *.tfstate.*
 *.tfplan
 crash.log
+
+# 商店截圖的輸出（產完搬到 dev_docs 的 Cacao/store/screenshots/）
+docs/store/screenshots/
