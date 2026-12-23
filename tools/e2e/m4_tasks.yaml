@@ -1,4 +1,4 @@
-# M4 任務：父母建立（長輩出題）→ 孩子按完成 → 輸錯 PIN 不入帳 → 父母當場驗收 → 獎勵入帳、算長輩給的
+# M4 任務：父母建立（長輩出題）→ 孩子按完成 → 輸錯 PIN 不入帳 → 父母當場驗收 → 獎勵入帳、算長輩給的（驗收前先修改任務內容與獎勵）
 appId: com.ruru.cacao
 ---
 - runFlow: subflows/new_family.yaml
@@ -42,6 +42,35 @@ appId: com.ruru.cacao
     id: task_save
 - assertVisible:
     id: ptask_Clean_cacao
+
+# 驗收前可以修改：任務內容 Clean→Tidy、獎勵 50→60
+- tapOn:
+    id: task_edit_Clean_cacao
+- tapOn:
+    id: task_edit_title
+- eraseText: 20
+- inputText: Tidy
+- tapOn:
+    id: task_edit_amount
+- eraseText: 10
+- inputText: "60"
+- hideKeyboard
+- tapOn:
+    id: task_edit_save
+- assertVisible:
+    id: ptask_Tidy_cacao
+- assertNotVisible:
+    id: ptask_Clean_cacao
+- tapOn:
+    id: back
+- tapOn:
+    id: child_row_cacao
+- tapOn:
+    id: overview_tasks
+- assertVisible:
+    id: ptask_Tidy_cacao
+- tapOn:
+    id: back
 - tapOn:
     id: back
 - tapOn:
@@ -54,7 +83,7 @@ appId: com.ruru.cacao
 - tapOn:
     id: tile_tasks
 - tapOn:
-    id: task_done_Clean
+    id: task_done_Tidy
 - tapOn: { id: pin_key_9 }
 - tapOn: { id: pin_key_9 }
 - tapOn: { id: pin_key_9 }
@@ -62,24 +91,24 @@ appId: com.ruru.cacao
 - tapOn:
     id: pin_back
 - assertVisible:
-    id: task_done_Clean
+    id: task_done_Tidy
 
 # 父母輸入正確 PIN → 任務完成、獎勵入帳
 - tapOn:
-    id: task_done_Clean
+    id: task_done_Tidy
 - runFlow: subflows/pin_1234.yaml
 - assertVisible:
     id: celebrate_ok
 - tapOn:
     id: celebrate_ok
 - assertVisible:
-    id: task_completed_Clean
+    id: task_completed_Tidy
 - assertNotVisible:
-    id: task_done_Clean
+    id: task_done_Tidy
 - tapOn:
     id: back
 - assertVisible:
     id: child_savings
-    text: "\\$50"
+    text: "\\$60"
 - assertVisible:
-    text: "Grandpa.*\\$50"
+    text: "Grandpa.*\\$60"
