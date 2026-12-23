@@ -54,6 +54,15 @@ class TaskRepository(
         return TaskResult.Ok
     }
 
+    /** 驗收前都能改任務內容、給誰、多少錢、誰出錢；驗收後已經入帳就不能改 */
+    fun update(taskId: String, title: String, childId: String, reward: Long, issuerId: String): TaskResult {
+        val task = task(taskId) ?: return TaskResult.Invalid
+        if (task.deleted_at != null || title.isBlank() || reward <= 0) return TaskResult.Invalid
+        if (queries.isCompleted(taskId).executeAsOne() > 0) return TaskResult.AlreadyDone
+        queries.update(title.trim(), childId, reward, issuerId, now(), taskId)
+        return TaskResult.Ok
+    }
+
     fun delete(taskId: String): TaskResult {
         if (queries.isCompleted(taskId).executeAsOne() > 0) return TaskResult.AlreadyDone
         val time = now()

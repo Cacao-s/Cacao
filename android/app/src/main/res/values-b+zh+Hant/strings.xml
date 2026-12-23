@@ -189,9 +189,11 @@
     <string name="sound_label">音效</string>
     <string name="switch_to_parent">切換到父母模式</string>
     <string name="task_by">%1$s出的・獎勵 %2$s</string>
+    <string name="task_child_label">給誰</string>
     <string name="task_children_label">給誰（可多選）</string>
     <string name="task_delete">刪除</string>
     <string name="task_done_section">已完成</string>
+    <string name="task_edit">修改</string>
     <string name="task_for">給 %1$s</string>
     <string name="task_hint">做完按「完成」，請爸媽當場輸入 PIN 驗收</string>
     <string name="task_issuer_label">獎勵金主</string>

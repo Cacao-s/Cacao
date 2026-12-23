@@ -149,6 +149,8 @@
     "task_proposals_section": { "zh-Hant": "孩子提議（0 元，設定獎勵後變成任務）", "en": "Kids' ideas ($0 until you set a reward)" },
     "task_set_reward": { "zh-Hant": "設定獎勵", "en": "Set reward" },
     "task_delete": { "zh-Hant": "刪除", "en": "Delete" },
+    "task_edit": { "zh-Hant": "修改", "en": "Edit" },
+    "task_child_label": { "zh-Hant": "給誰", "en": "For" },
     "tasks_pending_count": { "zh-Hant": "%1$d 個待完成", "en": "%1$d to do" },
 
     "allowance_title": { "zh-Hant": "常態零用錢", "en": "Allowance" },

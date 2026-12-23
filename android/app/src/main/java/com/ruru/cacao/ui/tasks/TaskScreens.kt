@@ -83,6 +83,10 @@ fun TasksScreen(vm: AppViewModel, parentId: String, childId: String? = null) {
     val issuers = vm.memberList.filter { it.roleEnum == Role.PARENT || it.roleEnum == Role.ELDER }
     val invalid = stringResource(R.string.amount_invalid)
     var pricingId by remember { mutableStateOf<String?>(null) }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var editChildId by remember { mutableStateOf("") }
+    var editTitle by remember { mutableStateOf("") }
+    val children = vm.memberList.filter { it.roleEnum == Role.CHILD }
     var reward by remember { mutableStateOf("") }
     var issuerId by remember { mutableStateOf(parentId) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -121,7 +125,7 @@ fun TasksScreen(vm: AppViewModel, parentId: String, childId: String? = null) {
                     } else {
                         Row {
                             TextButton(
-                                onClick = { pricingId = p.id; reward = ""; issuerId = parentId; error = null },
+                                onClick = { pricingId = p.id; editingId = null; reward = ""; issuerId = parentId; error = null },
                                 modifier = Modifier.testTag("proposal_price_${p.title}"),
                             ) { Text(stringResource(R.string.task_set_reward), color = Cacao.colors.primary, fontWeight = FontWeight.Bold) }
                             TextButton(
@@ -135,18 +139,53 @@ fun TasksScreen(vm: AppViewModel, parentId: String, childId: String? = null) {
         }
         if (pending.isEmpty() && proposals.isEmpty()) Body(stringResource(R.string.ledger_empty))
         pending.forEach { task ->
-            Card("ptask_${task.title}_${names[task.child_id]}") {
-                Column(Modifier.weight(1f)) {
+            val child = names[task.child_id].orEmpty()
+            Card("ptask_${task.title}_$child") {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(task.title, fontWeight = FontWeight.Bold, color = Cacao.colors.onSurface)
                     Text(
-                        stringResource(R.string.task_for, names[task.child_id].orEmpty()) + "・" +
+                        stringResource(R.string.task_for, child) + "・" +
                             stringResource(R.string.task_by, names[task.issuer_id].orEmpty(), money(task.reward_amount)),
                         fontSize = 13.sp,
                         color = Cacao.colors.muted,
                     )
-                }
-                TextButton(onClick = { vm.tasks.delete(task.id); vm.ledgerChanged() }) {
-                    Text(stringResource(R.string.task_delete), color = Cacao.colors.danger)
+                    if (editingId == task.id) {
+                        PlainField(stringResource(R.string.task_title_label), editTitle, "task_edit_title") { editTitle = it }
+                        Body(stringResource(R.string.task_child_label))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            children.forEach { c -> Chip(c.name, c.id == editChildId, "task_edit_child_${c.name}") { editChildId = c.id } }
+                        }
+                        PlainField(stringResource(R.string.amount_label), reward, "task_edit_amount", KeyboardType.Number) { reward = it.filter(Char::isDigit).take(6) }
+                        Body(stringResource(R.string.task_issuer_label))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            issuers.forEach { m -> Chip(m.name, m.id == issuerId, "task_edit_issuer_${m.name}") { issuerId = m.id } }
+                        }
+                        ErrorText(error)
+                        PrimaryButton(stringResource(R.string.action_save), "task_edit_save") {
+                            if (vm.tasks.update(task.id, editTitle, editChildId, reward.toLongOrNull() ?: 0, issuerId) == TaskResult.Ok) {
+                                editingId = null
+                                vm.ledgerChanged()
+                            } else {
+                                error = invalid
+                            }
+                        }
+                        TextButton(onClick = { editingId = null }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.action_cancel), color = Cacao.colors.primary)
+                        }
+                    } else {
+                        Row {
+                            TextButton(
+                                onClick = {
+                                    editingId = task.id; pricingId = null; error = null
+                                    editTitle = task.title; editChildId = task.child_id; reward = task.reward_amount.toString(); issuerId = task.issuer_id
+                                },
+                                modifier = Modifier.testTag("task_edit_${task.title}_$child"),
+                            ) { Text(stringResource(R.string.task_edit), color = Cacao.colors.primary, fontWeight = FontWeight.Bold) }
+                            TextButton(onClick = { vm.tasks.delete(task.id); vm.ledgerChanged() }) {
+                                Text(stringResource(R.string.task_delete), color = Cacao.colors.danger)
+                            }
+                        }
+                    }
                 }
             }
         }

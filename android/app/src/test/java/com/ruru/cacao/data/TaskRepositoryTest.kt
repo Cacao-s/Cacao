@@ -55,6 +55,39 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun updateOnlyBeforeDone() {
+        tasks.create("整理房間", 50, grandpa, listOf(ann, ben), mom)
+        val annTask = tasks.pending(ann).single()
+
+        assertEquals(TaskResult.Invalid, tasks.update(annTask.id, "整理房間", ann, 0, grandpa))
+        assertEquals(TaskResult.Ok, tasks.update(annTask.id, "整理書桌", ann, 80, mom))
+        assertEquals(80, tasks.pending(ann).single().reward_amount)
+        assertEquals("整理書桌", tasks.pending(ann).single().title)
+        assertEquals("小明那份標題不變", "整理房間", tasks.pending(ben).single().title)
+        assertEquals("空白名稱不行", TaskResult.Invalid, tasks.update(annTask.id, "  ", ann, 80, mom))
+        assertEquals("整理書桌", tasks.pending(ann).single().title)
+        assertEquals(mom, tasks.pending(ann).single().issuer_id)
+        assertEquals("小明那份不受影響", 50, tasks.pending(ben).single().reward_amount)
+
+        tasks.complete(annTask.id, mom)
+        assertEquals("整理書桌", ledger.entries(ann).single().note)
+        assertEquals("入帳用改過的金額", 80, ledger.balances(ann).savings)
+        assertEquals("錢算改過的金主", mom, ledger.entries(ann).single().source_id)
+        assertEquals("驗收後不能改", TaskResult.AlreadyDone, tasks.update(annTask.id, "改不了", ann, 100, mom))
+        assertEquals(80, ledger.balances(ann).savings)
+    }
+
+    @Test
+    fun updateChild() {
+        tasks.create("洗碗", 30, mom, listOf(ann), mom)
+        val task = tasks.pending(ann).single()
+
+        assertEquals(TaskResult.Ok, tasks.update(task.id, "洗碗", ben, 30, mom))
+        assertEquals(0, tasks.pending(ann).size)
+        assertEquals(task.id, tasks.pending(ben).single().id)
+    }
+
+    @Test
     fun invalidAndDelete() {
         assertEquals(TaskResult.Invalid, tasks.create("", 50, mom, listOf(ann), mom))
         assertEquals(TaskResult.Invalid, tasks.create("洗碗", 0, mom, listOf(ann), mom))

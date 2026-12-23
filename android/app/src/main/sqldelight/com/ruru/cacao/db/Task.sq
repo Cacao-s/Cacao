@@ -41,6 +41,9 @@ insertCompletion:
 INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at)
 VALUES (?, ?, ?, ?, ?);
 
+update:
+UPDATE task SET title = ?, child_id = ?, reward_amount = ?, issuer_id = ?, updated_at = ? WHERE id = ?;
+
 softDelete:
 UPDATE task SET deleted_at = ?, updated_at = ? WHERE id = ?;
 

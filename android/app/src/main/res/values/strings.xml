@@ -189,9 +189,11 @@
     <string name="sound_label">Sound</string>
     <string name="switch_to_parent">Switch to parent mode</string>
     <string name="task_by">From %1$s · reward %2$s</string>
+    <string name="task_child_label">For</string>
     <string name="task_children_label">For (pick one or more)</string>
     <string name="task_delete">Delete</string>
     <string name="task_done_section">Done</string>
+    <string name="task_edit">Edit</string>
     <string name="task_for">For %1$s</string>
     <string name="task_hint">When you\'re done, tap Done and ask a parent to enter their PIN.</string>
     <string name="task_issuer_label">Reward sponsor</string>
