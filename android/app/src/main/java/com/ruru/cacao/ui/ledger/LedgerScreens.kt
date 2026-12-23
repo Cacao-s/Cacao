@@ -109,6 +109,7 @@ fun ChildOverviewScreen(vm: AppViewModel, parentId: String, childId: String) {
         TileGrid(
             listOf(
                 TileItem(stringResource(R.string.goals_title), "", Cacao.colors.locked, "overview_goals") { vm.go(Screen.Goals(childId, parentId)) },
+                TileItem(stringResource(R.string.tasks_title), "", Cacao.colors.secondary, "overview_tasks") { vm.go(Screen.Tasks(parentId, childId)) },
                 TileItem(stringResource(R.string.overview_history), "", Cacao.colors.primary, "overview_history") { vm.go(Screen.Ledger(parentId, childId)) },
                 TileItem(stringResource(R.string.allowance_title), "", Cacao.colors.secondary, "overview_allowance") { vm.go(Screen.Allowance(parentId, childId)) },
                 TileItem(stringResource(R.string.overview_wallet), "", Cacao.colors.primary, "overview_wallet_history") { vm.go(Screen.Wallet(childId, parentId)) },

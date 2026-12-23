@@ -74,11 +74,11 @@ private fun Chip(text: String, selected: Boolean, tag: String, onClick: () -> Un
     )
 }
 
-/** P08 任務管理：所有孩子待完成的任務 */
+/** P08 任務管理：所有孩子待完成的任務；childId 有值時只看這個孩子 */
 @Composable
-fun TasksScreen(vm: AppViewModel, parentId: String) {
-    val pending = remember(vm.ledgerVersion) { vm.tasks.pendingAll() }
-    val proposals = remember(vm.ledgerVersion) { vm.tasks.proposalsAll() }
+fun TasksScreen(vm: AppViewModel, parentId: String, childId: String? = null) {
+    val pending = remember(vm.ledgerVersion, childId) { childId?.let { vm.tasks.pending(it) } ?: vm.tasks.pendingAll() }
+    val proposals = remember(vm.ledgerVersion, childId) { childId?.let { vm.tasks.proposals(it) } ?: vm.tasks.proposalsAll() }
     val names = vm.memberList.associate { it.id to it.name }
     val issuers = vm.memberList.filter { it.roleEnum == Role.PARENT || it.roleEnum == Role.ELDER }
     val invalid = stringResource(R.string.amount_invalid)
@@ -88,11 +88,11 @@ fun TasksScreen(vm: AppViewModel, parentId: String) {
     var error by remember { mutableStateOf<String?>(null) }
     ScreenColumn(Modifier.verticalScroll(rememberScrollState())) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { vm.go(Screen.ParentHome(parentId)) }, modifier = Modifier.testTag("back")) {
+            TextButton(onClick = { vm.go(childId?.let { Screen.ChildOverview(parentId, it) } ?: Screen.ParentHome(parentId)) }, modifier = Modifier.testTag("back")) {
                 Text("‹", color = Cacao.colors.primary, fontSize = 22.sp)
             }
             Title(stringResource(R.string.parent_tasks), Modifier.weight(1f))
-            TextButton(onClick = { vm.go(Screen.NewTask(parentId)) }, modifier = Modifier.testTag("task_new")) {
+            TextButton(onClick = { vm.go(Screen.NewTask(parentId, childId)) }, modifier = Modifier.testTag("task_new")) {
                 Text(stringResource(R.string.task_new), color = Cacao.colors.primary, fontWeight = FontWeight.Bold)
             }
         }
@@ -155,11 +155,11 @@ fun TasksScreen(vm: AppViewModel, parentId: String) {
 
 /** 新增任務：可多選孩子、選出題人 */
 @Composable
-fun NewTaskScreen(vm: AppViewModel, parentId: String) {
+fun NewTaskScreen(vm: AppViewModel, parentId: String, childId: String? = null) {
     var title by remember { mutableStateOf("") }
     var reward by remember { mutableStateOf("") }
     var issuerId by remember { mutableStateOf(parentId) }
-    var picked by remember { mutableStateOf(setOf<String>()) }
+    var picked by remember { mutableStateOf(setOfNotNull(childId)) }
     var error by remember { mutableStateOf<String?>(null) }
     val issuers = vm.memberList.filter { it.roleEnum == Role.PARENT || it.roleEnum == Role.ELDER }
     val children = vm.memberList.filter { it.roleEnum == Role.CHILD }
@@ -185,12 +185,12 @@ fun NewTaskScreen(vm: AppViewModel, parentId: String) {
             val result = vm.tasks.create(title, reward.toLongOrNull() ?: 0, issuerId, children.filter { it.id in picked }.map { it.id }, parentId)
             if (result == TaskResult.Ok) {
                 vm.ledgerChanged()
-                vm.go(Screen.Tasks(parentId))
+                vm.go(Screen.Tasks(parentId, childId))
             } else {
                 error = invalid
             }
         }
-        TextButton(onClick = { vm.go(Screen.Tasks(parentId)) }, modifier = Modifier.fillMaxWidth()) {
+        TextButton(onClick = { vm.go(Screen.Tasks(parentId, childId)) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.action_cancel), color = Cacao.colors.primary)
         }
     }

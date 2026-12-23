@@ -56,8 +56,9 @@ sealed interface Screen {
     data class Goals(val childId: String, val parentId: String?) : Screen
     data class GoalDetail(val childId: String, val goalId: String, val parentId: String?) : Screen
     data class NewGoal(val childId: String, val parentId: String?) : Screen
-    data class Tasks(val parentId: String) : Screen
-    data class NewTask(val parentId: String) : Screen
+    /** childId 有值：從孩子總覽進來，只看這個孩子的任務 */
+    data class Tasks(val parentId: String, val childId: String? = null) : Screen
+    data class NewTask(val parentId: String, val childId: String? = null) : Screen
     data class ChildTasks(val childId: String) : Screen
     data class Allowance(val parentId: String, val childId: String) : Screen
 
