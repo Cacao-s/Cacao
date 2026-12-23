@@ -194,7 +194,7 @@
     <string name="task_done_section">Done</string>
     <string name="task_for">For %1$s</string>
     <string name="task_hint">When you\'re done, tap Done and ask a parent to enter their PIN.</string>
-    <string name="task_issuer_label">From (who the reward comes from)</string>
+    <string name="task_issuer_label">Reward sponsor</string>
     <string name="task_need_fields">Fill in the task and reward, and pick at least one kid</string>
     <string name="task_new">+ New task</string>
     <string name="task_pending_empty">No tasks right now. Ask your parents!</string>

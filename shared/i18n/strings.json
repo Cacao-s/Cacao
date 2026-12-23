@@ -134,7 +134,7 @@
     "task_new": { "zh-Hant": "＋新增任務", "en": "+ New task" },
     "task_title_label": { "zh-Hant": "任務內容", "en": "Task" },
     "task_reward_label": { "zh-Hant": "獎勵（每人）", "en": "Reward (each)" },
-    "task_issuer_label": { "zh-Hant": "出題人（獎勵算誰給的）", "en": "From (who the reward comes from)" },
+    "task_issuer_label": { "zh-Hant": "獎勵金主", "en": "Reward sponsor" },
     "task_children_label": { "zh-Hant": "給誰（可多選）", "en": "For (pick one or more)" },
     "task_need_fields": { "zh-Hant": "請填任務內容、獎勵，並至少選一個孩子", "en": "Fill in the task and reward, and pick at least one kid" },
     "task_by": { "zh-Hant": "%1$s出的・獎勵 %2$s", "en": "From %1$s · reward %2$s" },

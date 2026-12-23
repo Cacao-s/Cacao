@@ -194,7 +194,7 @@
     <string name="task_done_section">已完成</string>
     <string name="task_for">給 %1$s</string>
     <string name="task_hint">做完按「完成」，請爸媽當場輸入 PIN 驗收</string>
-    <string name="task_issuer_label">出題人（獎勵算誰給的）</string>
+    <string name="task_issuer_label">獎勵金主</string>
     <string name="task_need_fields">請填任務內容、獎勵，並至少選一個孩子</string>
     <string name="task_new">＋新增任務</string>
     <string name="task_pending_empty">目前沒有任務，問問爸媽吧！</string>
