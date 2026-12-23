@@ -31,8 +31,8 @@ android {
         applicationId = "com.ruru.cacao"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
     }
 
     // 上傳金鑰放 repo 外，路徑與密碼寫在本機 keystore.properties（不進 git，見 release-guide.md）
