@@ -4,85 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cacao 隱私權政策 / Privacy Policy</title>
-<style>
-  body { margin: 0; background: #FBF6EF; color: #2A1A12; font: 16px/1.7 system-ui, "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { color: #6B3B22; } h2 { color: #6B3B22; margin-top: 2em; }
-  hr { border: 0; border-top: 1px solid #D9C8B6; margin: 48px 0; }
-  .muted { color: #6E5A4C; }
-</style>
+<meta name="description" content="Cacao 沒有伺服器、沒有帳號、沒有廣告，也不收集資料。Cacao has no servers, accounts or ads, and collects no data.">
+<meta name="theme-color" content="#BDEFD8">
+<link rel="canonical" href="https://cacao-s.github.io/Cacao/privacy/">
+<link rel="icon" href="../store/icon-512.png">
+<link rel="preload" href="../fonts/huninn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
 </head>
 <body>
-<main>
-<h1>Cacao 隱私權政策</h1>
-<p class="muted">生效日期：2026 年 11 月 2 日</p>
+<a class="skip" href="#main">跳到內容</a>
+<div class="sky plain">
+  <header class="bar wrap">
+    <a class="brand" href="../"><img src="../store/icon-512.png" alt="" width="40" height="40">Cacao</a>
+    <nav aria-label="語言 / Language">
+      <a href="#zh">中文</a>
+      <a href="#en" lang="en">English</a>
+    </nav>
+  </header>
+</div>
 
-<p>Cacao 是家庭零用錢管理 App。我們的原則是：<strong>你的資料只屬於你</strong>。</p>
+<main class="wrap policy" id="main">
+<article id="zh">
+<h1>隱私權政策</h1>
+<p class="date">生效日期：2026 年 12 月 24 日</p>
+<p class="lead">Cacao 是家庭零用錢管理 App，有 iPhone 版和 Android 版。你的資料只屬於你。</p>
 
 <h2>我們收集什麼</h2>
-<p><strong>不收集。</strong>Cacao 沒有伺服器、沒有帳號系統、沒有廣告、沒有分析或追蹤工具。我們（開發者）看不到你的任何資料。</p>
+<p><strong>什麼都不收集。</strong>Cacao 沒有伺服器、沒有帳號系統、沒有廣告，也沒有分析或追蹤工具。我們（開發者）看不到你的任何資料。</p>
 
 <h2>資料存在哪裡</h2>
 <ul>
-  <li>孩子名稱、收支紀錄、目標、任務等資料，只存在你手機上的 App 資料庫。</li>
-  <li>父母驗證碼（PIN）與孩子密碼只以雜湊值存在手機上，不會離開手機。</li>
+  <li>家人的名字、孩子的生日、收支紀錄、目標、任務，都存在你手機上的 App 資料庫。</li>
+  <li>父母的 PIN、孩子的密碼、救援碼不會存成原文，只存雜湊值。</li>
+  <li>雜湊值和其他資料在同一個資料庫裡，所以備份檔也會包含它們。</li>
+  <li>iPhone 如果開了 iCloud 備份，系統會把 Cacao 的資料一起備份到你自己的 iCloud。你可以在 iPhone 的設定裡關掉。</li>
 </ul>
 
 <h2>Google 雲端硬碟備份（選用）</h2>
 <ul>
-  <li>只有你在 App 設定中主動開啟時才會使用。</li>
-  <li>備份檔存在<strong>你自己的</strong> Google 雲端硬碟中 App 專屬的隱藏資料夾（appDataFolder），只有 Cacao 能讀寫，開發者無法存取。</li>
-  <li>Cacao 只要求 <code>drive.appdata</code> 權限，看不到你雲端硬碟的其他檔案。</li>
-  <li>你可以隨時在 App 關閉備份，或在 Google 帳戶設定中移除 Cacao 的存取權並刪除備份。</li>
+  <li>你在 App 裡主動開啟，才會使用。</li>
+  <li>備份檔存在<strong>你自己的</strong> Google 雲端硬碟，放在 Cacao 專用的隱藏資料夾（appDataFolder）。我們讀不到。</li>
+  <li>Cacao 只要求 <code>drive.appdata</code> 這一項權限，看不到你雲端硬碟的其他檔案，也不會取得你的電子郵件地址。</li>
+  <li>登入憑證只存在你的手機，只用來和 Google 連線。</li>
+  <li>Cacao 對 Google API 資料的使用，遵守 <a href="https://developers.google.com/terms/api-services-user-data-policy" lang="en">Google API Services User Data Policy</a>，包括其中的 Limited Use 規定。</li>
+  <li>在 App 裡停用後就不再上傳。已經存在雲端的備份要另外刪除，做法見〈刪除資料〉。</li>
 </ul>
 
 <h2>匯出備份檔</h2>
-<p>你可以把資料匯出成檔案，存到你選擇的位置；可選擇加上密碼。檔案去哪裡由你決定。</p>
+<p>你可以把資料匯出成檔案，存到你選的位置，也可以加上密碼。沒有加密碼的備份檔，拿到檔案的人就能匯入並看到內容。</p>
 
 <h2>兒童</h2>
-<p>Cacao 讓父母與孩子一起使用，不向任何人（包括兒童）收集個人資料，也不含廣告。</p>
+<p>Cacao 是給父母和孩子一起用的。它不向任何人（包括兒童）收集個人資料，也沒有廣告。</p>
 
 <h2>刪除資料</h2>
-<p>解除安裝 App 就會刪除手機上的所有資料。雲端備份請在 App 內或 Google 帳戶設定中刪除。</p>
+<ul>
+  <li>手機裡的資料：移除 App 就會刪除。iPhone 如果開過 Google 備份，請先在 App 裡停用，登入憑證才會一起刪除。</li>
+  <li>Google 雲端備份：在電腦上打開 Google 雲端硬碟的「設定」→「管理應用程式」，在 Cacao 旁邊按「選項」→「刪除隱藏的應用程式資料」。</li>
+  <li>iCloud 備份：在 iPhone 的「設定」→ 你的名字 →「iCloud」裡管理。</li>
+</ul>
+
+<h2>政策更新</h2>
+<p>內容有改變時，會更新這一頁和上面的生效日期。</p>
 
 <h2>聯絡我們</h2>
-<p>對本政策有疑問，請寫信到：<a href="mailto:amanda1991910@gmail.com">amanda1991910@gmail.com</a></p>
+<p>對這份政策有疑問，請寫信到 <a href="mailto:amanda1991910@gmail.com">amanda1991910@gmail.com</a>。</p>
+</article>
 
-<hr>
-
-<h1>Cacao Privacy Policy</h1>
-<p class="muted">Effective date: November 2, 2026</p>
-
-<p>Cacao is a family allowance app. Our principle: <strong>your data belongs to you</strong>.</p>
+<article id="en" lang="en">
+<h1>Privacy policy</h1>
+<p class="date">Effective December 24, 2026</p>
+<p class="lead">Cacao is a family allowance app for iPhone and Android. Your data belongs to you.</p>
 
 <h2>What we collect</h2>
-<p><strong>Nothing.</strong> Cacao has no servers, no accounts, no ads, and no analytics or tracking. We (the developer) cannot see any of your data.</p>
+<p><strong>Nothing.</strong> Cacao has no servers, no accounts, no ads, and no analytics or tracking. We, the developers, cannot see any of your data.</p>
 
 <h2>Where your data lives</h2>
 <ul>
-  <li>Children's names, records, goals and tasks are stored only in the app's database on your phone.</li>
-  <li>Parent PINs and child passwords are stored only as hashes on your phone and never leave it.</li>
+  <li>Family members’ names, children’s birthdays, records, goals and tasks are stored in the app’s database on your phone.</li>
+  <li>Parent PINs, child passwords and recovery codes are never stored as plain text, only as hashes.</li>
+  <li>The hashes are in the same database as everything else, so backup files contain them too.</li>
+  <li>If iCloud Backup is on, iOS includes Cacao’s data in the backup in your own iCloud. You can turn this off in iPhone Settings.</li>
 </ul>
 
 <h2>Google Drive backup (optional)</h2>
 <ul>
-  <li>Used only if you turn it on in Settings.</li>
-  <li>Backups are stored in <strong>your own</strong> Google Drive, in a hidden app-specific folder (appDataFolder) that only Cacao can access. The developer cannot access it.</li>
-  <li>Cacao requests only the <code>drive.appdata</code> scope and cannot see any other files in your Drive.</li>
-  <li>You can turn backup off at any time, or remove Cacao's access and delete its backups in your Google Account settings.</li>
+  <li>Used only after you turn it on in the app.</li>
+  <li>Backups are stored in <strong>your own</strong> Google Drive, in a hidden folder that belongs to Cacao (appDataFolder). We cannot read them.</li>
+  <li>Cacao asks for the <code>drive.appdata</code> permission only. It cannot see your other Drive files and does not receive your email address.</li>
+  <li>The sign-in credential stays on your phone and is used only to talk to Google.</li>
+  <li>Cacao’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+  <li>Turning backup off stops uploads. Backups already in Drive are deleted separately, as described under “Deleting your data”.</li>
 </ul>
 
 <h2>Exported backup files</h2>
-<p>You can export your data to a file, optionally protected by a password, and save it wherever you choose.</p>
+<p>You can export your data to a file, save it wherever you choose, and protect it with a password. Anyone who gets a file without a password can import it and see what is inside.</p>
 
 <h2>Children</h2>
-<p>Cacao is designed for parents and children to use together. It collects no personal data from anyone, including children, and contains no ads.</p>
+<p>Cacao is made for parents and children to use together. It collects no personal data from anyone, including children, and has no ads.</p>
 
 <h2>Deleting your data</h2>
-<p>Uninstalling the app deletes all data on your phone. Cloud backups can be deleted in the app or in your Google Account settings.</p>
+<ul>
+  <li>On your phone: removing the app deletes its data. On iPhone, if you used Google Drive backup, turn it off in the app first so the sign-in credential is deleted as well.</li>
+  <li>Google Drive backups: on a computer, open Google Drive settings, choose Manage apps, then next to Cacao choose Options and Delete hidden app data.</li>
+  <li>iCloud backups: manage them in iPhone Settings, under your name, in iCloud.</li>
+</ul>
+
+<h2>Changes to this policy</h2>
+<p>When something changes, we update this page and the effective date above.</p>
 
 <h2>Contact</h2>
-<p>Questions about this policy: <a href="mailto:amanda1991910@gmail.com">amanda1991910@gmail.com</a></p>
+<p>Questions about this policy: <a href="mailto:amanda1991910@gmail.com">amanda1991910@gmail.com</a>.</p>
+</article>
 </main>
+
+<footer class="wrap">
+  <p><a href="../">Cacao 零用錢</a></p>
+</footer>
 </body>
 </html>
