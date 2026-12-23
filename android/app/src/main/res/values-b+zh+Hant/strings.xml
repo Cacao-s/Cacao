@@ -5,7 +5,7 @@
     <string name="action_cancel">取消</string>
     <string name="action_done">完成</string>
     <string name="action_next">下一步</string>
-    <string name="action_payout">出金</string>
+    <string name="action_payout">提領</string>
     <string name="action_save">記下來</string>
     <string name="action_void">作廢這筆</string>
     <string name="age_years">%1$d 歲</string>
@@ -28,7 +28,7 @@
     <string name="amount_invalid">請輸入大於 0 的金額</string>
     <string name="amount_label">金額</string>
     <string name="app_name">Cacao</string>
-    <string name="available">可出金額</string>
+    <string name="available">可提領金額</string>
     <string name="back">返回</string>
     <string name="backup_error">雲端備份失敗：%1$s</string>
     <string name="backup_export">匯出備份檔</string>
@@ -51,7 +51,7 @@
     <string name="backup_password_warning">設了密碼的備份檔，忘記密碼就永遠打不開。</string>
     <string name="backup_restore_previous">還原匯入前的資料</string>
     <string name="birthday_invalid">生日要像 20170312 或 2017-03-12，而且不能是未來</string>
-    <string name="cash_to_wallet">現金留在孩子手上（同時記一筆出金到錢包）</string>
+    <string name="cash_to_wallet">現金留在孩子手上（同時記一筆提領到錢包）</string>
     <string name="celebrate_goal_body">錢已經幫你鎖起來，等爸媽帶你去買。</string>
     <string name="celebrate_goal_title">%1$s達成了！</string>
     <string name="celebrate_ok">太棒了</string>
@@ -99,7 +99,7 @@
     <string name="goal_name_label">想要什麼</string>
     <string name="goal_need_more">再存 %1$s 就達成</string>
     <string name="goal_new">＋新目標</string>
-    <string name="goal_payout">出金買下</string>
+    <string name="goal_payout">提領買下</string>
     <string name="goal_payout_amount">實際價格</string>
     <string name="goal_payout_over">超過鎖住的 %1$s，請先退回並修改目標金額</string>
     <string name="goal_revert">退回「進行中」</string>
@@ -123,7 +123,7 @@
     <string name="kind_income_allowance">常態零用錢</string>
     <string name="kind_income_onetime">收入</string>
     <string name="kind_income_task">任務獎勵</string>
-    <string name="kind_payout">出金</string>
+    <string name="kind_payout">提領</string>
     <string name="kind_wallet_adjustment">未記錄支出</string>
     <string name="kind_wallet_expense">花費</string>
     <string name="language_label">語言</string>
@@ -154,8 +154,8 @@
     <string name="parent_setup_title">設定你的 PIN</string>
     <string name="parent_tasks">任務管理</string>
     <string name="payout_note_label">買什麼（選填）</string>
-    <string name="payout_over">超過可出金額 %1$s</string>
-    <string name="payout_title">出金・%1$s</string>
+    <string name="payout_over">超過可提領金額 %1$s</string>
+    <string name="payout_title">提領・%1$s</string>
     <string name="payout_to_wallet">錢會進 %1$s 的錢包</string>
     <string name="period_biweekly">每兩週</string>
     <string name="period_daily">每天</string>
@@ -213,7 +213,7 @@
     <string name="theme_label">主題</string>
     <string name="void_confirm_body">作廢後會劃線保留，不算進餘額。記錯的話，作廢後再記一筆正確的。</string>
     <string name="void_confirm_title">作廢這筆？</string>
-    <string name="void_negative">作廢後存款會變成負數，請先作廢相關的出金</string>
+    <string name="void_negative">作廢後存款會變成負數，請先作廢相關的提領</string>
     <string name="wallet">錢包</string>
     <string name="wallet_add_expense">記一筆花費</string>
     <string name="wallet_calibrate">校正餘額</string>

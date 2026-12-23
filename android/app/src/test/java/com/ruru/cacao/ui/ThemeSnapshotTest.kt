@@ -58,7 +58,7 @@ class ThemeSnapshotTest(private val tokens: ThemeTokens) {
     fun balanceTexts() = capture("texts") {
         ScreenColumn {
             Title("存款 $3,450")
-            Body("可出金額 $2,250・錢包 $120")
+            Body("可提領金額 $2,250・錢包 $120")
             PrimaryButton("記收入", "x") {}
         }
     }
