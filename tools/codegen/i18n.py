@@ -1,5 +1,6 @@
-"""shared/i18n/strings.json → Android strings.xml（Phase 2 再加 iOS String Catalog）。
+"""shared/i18n/strings.json → Android strings.xml、iOS String Catalog 與 key 清單。
 
+只有 iOS 用到的字串標 "platforms": ["ios"]，不會進 strings.xml。
 預設語言（values/）是英文；繁中放 values-b+zh+Hant/，台灣、香港的繁中系統都會用到。
 用法：python tools/codegen/i18n.py          產生檔案
       python tools/codegen/i18n.py --check  只檢查產生的檔案是否最新（CI 用）
@@ -17,6 +18,7 @@ OUTPUTS = {
     "en": RES / "values" / "strings.xml",
     "zh-Hant": RES / "values-b+zh+Hant" / "strings.xml",
 }
+IOS = ROOT / "ios" / "Cacao" / "Generated"
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
 PLACEHOLDER = re.compile(r"%\d+\$[sd]")
 
@@ -53,11 +55,51 @@ def xml(strings: dict, lang: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def ios_format(text: str) -> str:
+    text = re.sub(r"%(\d+)\$s", r"%\1$@", text)
+    return re.sub(r"%(\d+)\$d", r"%\1$lld", text)
+
+
+def xcstrings(strings: dict) -> str:
+    catalog = {
+        "sourceLanguage": "en",
+        "strings": {
+            key: {
+                "extractionState": "manual",
+                "localizations": {
+                    lang: {"stringUnit": {"state": "translated", "value": ios_format(strings[key][lang])}} for lang in OUTPUTS
+                },
+            }
+            for key in sorted(strings)
+        },
+        "version": "1.0",
+    }
+    return json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
+
+
+def camel(snake: str) -> str:
+    head, *rest = snake.split("_")
+    return head + "".join(part[:1].upper() + part[1:] for part in rest)
+
+
+def swift_keys(strings: dict) -> str:
+    lines = [
+        "// 自動產生，請勿手改。來源：shared/i18n/strings.json；產生：python tools/codegen/i18n.py",
+        "enum StringKey: String, CaseIterable {",
+        *[f'  case {camel(key)} = "{key}"' for key in sorted(strings)],
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     strings = json.loads(SOURCE.read_text(encoding="utf-8"))["strings"]
     validate(strings)
-    outputs = {path: xml(strings, lang) for lang, path in OUTPUTS.items()}
+    android = {key: values for key, values in strings.items() if "ios" not in values.get("platforms", [])}
+    outputs = {path: xml(android, lang) for lang, path in OUTPUTS.items()}
+    outputs[IOS / "Localizable.xcstrings"] = xcstrings(strings)
+    outputs[IOS / "StringKey.swift"] = swift_keys(strings)
     if "--check" in sys.argv:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
         if stale:

@@ -243,6 +243,12 @@
     "celebrate_goal_body": { "zh-Hant": "錢已經幫你鎖起來，等爸媽帶你去買。", "en": "The money is locked in. Time to go shopping with your parents!" },
     "celebrate_task_title": { "zh-Hant": "%1$s完成了！", "en": "%1$s done!" },
     "celebrate_task_body": { "zh-Hant": "%1$s 存進你的存款了。", "en": "%1$s added to your savings." },
-    "celebrate_ok": { "zh-Hant": "太棒了", "en": "Awesome" }
+    "celebrate_ok": { "zh-Hant": "太棒了", "en": "Awesome" },
+    "backup_sign_in_again": { "zh-Hant": "Google 登入已失效，請按「立即備份」重新登入", "en": "Google sign-in expired. Tap Back up now to sign in again.", "platforms": ["ios"] },
+    "backup_not_configured": { "zh-Hant": "這個版本還沒有開啟 Google 備份", "en": "Google backup isn't set up in this build", "platforms": ["ios"] },
+    "goal_move_up": { "zh-Hant": "往前移", "en": "Move up", "platforms": ["ios"] },
+    "goal_move_down": { "zh-Hant": "往後移", "en": "Move down", "platforms": ["ios"] },
+    "privacy_policy": { "zh-Hant": "隱私權政策", "en": "Privacy policy", "platforms": ["ios"] },
+    "pin_progress": { "zh-Hant": "已輸入 %1$d 位，共 4 位", "en": "%1$d of 4 digits entered", "platforms": ["ios"] }
   }
 }

@@ -1,4 +1,4 @@
-"""shared/tokens/themes.json → Android Kotlin（Phase 2 再加 Swift 輸出）。
+"""shared/tokens/themes.json → Android Kotlin、iOS Swift。
 
 用法：python tools/codegen/tokens.py          產生檔案
       python tools/codegen/tokens.py --check  只檢查產生的檔案是否最新（CI 用）
@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "shared" / "tokens" / "themes.json"
 KOTLIN_OUT = ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "ruru" / "cacao" / "ui" / "theme" / "generated" / "ThemeTokens.kt"
+SWIFT_OUT = ROOT / "ios" / "Cacao" / "Generated" / "ThemeTokens.swift"
 
 COLOR_KEYS = [
     "background", "surface", "onSurface", "muted", "outline",
@@ -81,21 +82,53 @@ def kotlin(themes: list) -> str:
     return "\n".join(lines) + "\n"
 
 
+def swift(themes: list) -> str:
+    lines = [
+        "// 自動產生，請勿手改。來源：shared/tokens/themes.json；產生：python tools/codegen/tokens.py",
+        "import SwiftUI",
+        "",
+        "extension Theme {",
+    ]
+    for theme in themes:
+        c = theme["color"]
+        s = theme["shape"]
+        lines += [
+            f"  static let {camel(theme['id'])} = Theme(",
+            f"    id: \"{theme['id']}\",",
+            f"    nameZh: \"{theme['name']['zh-Hant']}\",",
+            f"    nameEn: \"{theme['name']['en']}\",",
+            f"    dark: {str(theme['dark']).lower()},",
+            "    colors: ThemeColors(",
+            ",\n".join(f"      {key}: Color(hex: 0x{c[key].lstrip('#').upper()})" for key in COLOR_KEYS),
+            "    ),",
+            f"    numberFont: \"{theme['font']['number'].capitalize()}\",",
+            f"    titleSerif: {str(theme['font']['titleSerif']).lower()},",
+            f"    shape: ThemeShape(radius: {s['radius']}, border: {s['border']}, hardShadow: {s['hardShadow']})",
+            "  )",
+            "",
+        ]
+    lines.append(f"  static let all: [Theme] = [{', '.join('.' + camel(t['id']) for t in themes)}]")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     themes = json.loads(SOURCE.read_text(encoding="utf-8"))["themes"]
     validate(themes)
-    output = kotlin(themes)
+    outputs = {KOTLIN_OUT: kotlin(themes), SWIFT_OUT: swift(themes)}
     if "--check" in sys.argv:
-        current = KOTLIN_OUT.read_text(encoding="utf-8") if KOTLIN_OUT.exists() else ""
-        if current != output:
-            print(f"{KOTLIN_OUT.relative_to(ROOT)} 不是最新，請執行 python tools/codegen/tokens.py")
+        stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        for p in stale:
+            print(f"{p.relative_to(ROOT)} 不是最新，請執行 python tools/codegen/tokens.py")
+        if stale:
             return 1
         print("tokens：產生的檔案是最新的")
         return 0
-    KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
-    KOTLIN_OUT.write_text(output, encoding="utf-8", newline="\n")
-    print(f"已產生 {KOTLIN_OUT.relative_to(ROOT)}（{len(themes)} 個主題）")
+    for p, text in outputs.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8", newline="\n")
+        print(f"已產生 {p.relative_to(ROOT)}（{len(themes)} 個主題）")
     return 0
 
 

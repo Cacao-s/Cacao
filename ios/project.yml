@@ -1,0 +1,134 @@
+name: Cacao
+options:
+  bundleIdPrefix: com.zeyanlin
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GOOGLE_CLIENT_ID: ""
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: "7.0.0"
+  Sodium:
+    url: https://github.com/jedisct1/swift-sodium
+    from: "0.9.1"
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: "0.9.19"
+  Lottie:
+    path: Packages/Lottie
+
+targets:
+  Cacao:
+    type: application
+    platform: iOS
+    sources:
+      - path: Cacao
+      - path: ../shared/db
+        buildPhase: resources
+      - path: ../shared/animations/celebrate.json
+        buildPhase: resources
+      - path: ../shared/sounds/celebrate.wav
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font
+        name: Fonts
+        buildPhase: resources
+    dependencies:
+      - package: GRDB
+      - package: Sodium
+        product: Clibsodium
+      - package: ZIPFoundation
+      - package: Lottie
+    info:
+      path: Cacao/Info.plist
+      properties:
+        CFBundleDisplayName: Cacao
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, zh-Hant]
+        GoogleClientID: $(GOOGLE_CLIENT_ID)
+        LSApplicationCategoryType: public.app-category.finance
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [fraunces.ttf, nunito.ttf, rubik.ttf, sora.ttf]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.zeyanlin.cacao.backup
+            UTTypeDescription: Cacao Backup
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [cacao]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.cacao
+        PRODUCT_NAME: Cacao
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+        CODE_SIGN_STYLE[sdk=iphoneos*]: Automatic
+        CODE_SIGN_IDENTITY[sdk=iphoneos*]: Apple Development
+        DEVELOPMENT_TEAM[sdk=iphoneos*]: NKJSLB6HBR
+
+  CoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Cacao/Core
+      - path: CoreTests
+    dependencies:
+      - package: GRDB
+      - package: Sodium
+        product: Clibsodium
+      - package: ZIPFoundation
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.cacao.coretests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+
+  SnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SnapshotTests
+        excludes: [Images]
+    dependencies:
+      - target: Cacao
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.cacao.snapshottests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Cacao:
+    build:
+      targets:
+        Cacao: all
+    run:
+      config: Debug
+  CoreTests:
+    build:
+      targets:
+        CoreTests: [test]
+    test:
+      targets:
+        - CoreTests
+  SnapshotTests:
+    build:
+      targets:
+        Cacao: [test]
+        SnapshotTests: [test]
+    test:
+      targets:
+        - SnapshotTests
