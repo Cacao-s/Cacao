@@ -1,0 +1,102 @@
+# One family with something in every table, then export it. cross_restore.sh moves the file to the other platform.
+appId: com.ruru.cacao
+---
+- runFlow: subflows/new_family.yaml
+- runFlow: subflows/parent_login.yaml
+- tapOn: { id: child_row_cacao }
+- tapOn: { id: overview_income }
+- tapOn: { id: add_elder }
+- tapOn: { id: elder_name }
+- inputText: Grandpa
+- hideKeyboard
+- tapOn: { id: elder_save }
+- tapOn: { id: source_Grandpa }
+- tapOn: { id: income_amount }
+- inputText: "1000"
+- hideKeyboard
+- tapOn: { id: income_save }
+- tapOn: { id: overview_payout }
+- tapOn: { id: payout_amount }
+- inputText: "100"
+- hideKeyboard
+- tapOn: { id: payout_save }
+- tapOn: { id: overview_allowance }
+- tapOn: { id: allowance_new }
+- tapOn: { id: allowance_amount }
+- inputText: "10"
+- hideKeyboard
+- tapOn: { id: period_daily }
+- tapOn: { id: allowance_save }
+- tapOn:
+    id: back
+- tapOn: { id: overview_goals }
+- tapOn: { id: goal_new }
+- tapOn: { id: goal_name }
+- inputText: Lego
+- tapOn: { id: goal_target }
+- inputText: "600"
+- hideKeyboard
+- tapOn: { id: goal_save }
+- tapOn: { id: goal_new }
+- tapOn: { id: goal_name }
+- inputText: Bike
+- tapOn: { id: goal_target }
+- inputText: "3000"
+- hideKeyboard
+- tapOn: { id: goal_save }
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn: { id: parent_tasks }
+- tapOn: { id: task_new }
+- tapOn: { id: task_title }
+- inputText: Clean
+- tapOn: { id: task_reward }
+- inputText: "50"
+- hideKeyboard
+- tapOn: { id: task_child_cacao }
+- tapOn: { id: task_issuer_Grandpa }
+- tapOn: { id: task_save }
+- tapOn:
+    id: back
+- tapOn: { id: parent_logout }
+- waitForAnimationToEnd
+
+- tapOn: { id: member_cacao }
+- tapOn: { id: tile_goals }
+- tapOn: { id: goal_Lego }
+- tapOn: { id: goal_confirm }
+- tapOn: { id: celebrate_ok }
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn: { id: tile_wallet }
+- tapOn: { id: wallet_expense }
+- tapOn: { id: expense_amount }
+- inputText: "30"
+- tapOn: { id: expense_note }
+- inputText: Pens
+- hideKeyboard
+- tapOn: { id: expense_save }
+- tapOn:
+    id: back
+- tapOn: { id: tile_tasks }
+- tapOn: { id: task_done_Clean }
+- runFlow: subflows/pin_1234.yaml
+- tapOn: { id: celebrate_ok }
+- tapOn: { id: child_propose_title }
+- inputText: Dance
+- hideKeyboard
+- tapOn: { id: child_propose_save }
+- tapOn:
+    id: back
+- tapOn: { id: child_lock }
+- runFlow: subflows/pin_1234.yaml
+- tapOn: { id: parent_settings }
+- tapOn: { id: settings_backup }
+- tapOn: { id: backup_export }
+- tapOn:
+    text: "(?i)save|儲存"
+- assertNotVisible: { id: backup_status_none }

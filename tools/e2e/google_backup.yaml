@@ -1,0 +1,81 @@
+# iPhone only, against fake_google.py: cancel, sign in, back up, restore, keep 7, sign in again, turn off.
+# On Android the sign-in belongs to Google Play services, so this cannot run there.
+appId: com.ruru.cacao
+---
+- runFlow: subflows/new_family.yaml
+- runFlow: subflows/parent_login.yaml
+- tapOn: { id: child_row_cacao }
+- tapOn: { id: overview_income }
+- tapOn: { id: income_amount }
+- inputText: "500"
+- hideKeyboard
+- tapOn: { id: income_save }
+- tapOn:
+    id: back
+- tapOn: { id: parent_settings }
+- tapOn: { id: settings_backup }
+
+- tapOn: { id: cloud_enable }
+- tapOn: "Cancel|取消"
+- assertVisible: { id: cloud_enable }
+- assertNotVisible: { id: error }
+
+- tapOn: { id: cloud_enable }
+- tapOn: "Continue|繼續"
+- assertVisible: { id: cloud_backup_now }
+- assertVisible: { id: backup_status_last }
+
+# A backup made before the next $300, so restoring it goes back to $500.
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn: { id: child_row_cacao }
+- tapOn: { id: overview_income }
+- tapOn: { id: income_amount }
+- inputText: "300"
+- hideKeyboard
+- tapOn: { id: income_save }
+- assertVisible: { id: overview_savings, text: "\\$800" }
+- tapOn:
+    id: back
+- tapOn: { id: parent_settings }
+- tapOn: { id: settings_backup }
+- tapOn: { id: cloud_restore }
+- tapOn: { id: cloud_file }
+- tapOn:
+    id: import_replace
+- runFlow: subflows/parent_login.yaml
+- tapOn: { id: child_row_cacao }
+- assertVisible: { id: overview_savings, text: "\\$500" }
+- tapOn:
+    id: back
+
+- evalScript: ${http.get(GOOGLE + '/_seed?n=8')}
+- tapOn: { id: parent_settings }
+- tapOn: { id: settings_backup }
+- tapOn: { id: cloud_backup_now }
+- waitForAnimationToEnd
+- evalScript: ${output.state = json(http.get(GOOGLE + '/_state').body)}
+- assertTrue: ${output.state.files.length == 7}
+- assertTrue: ${output.state.files[0].startsWith('cacao-') && output.state.files[6] == 'old-5.cacao'}
+
+# Google dropped the access token: the first try reports it, the next one renews it without asking.
+- evalScript: ${http.get(GOOGLE + '/_expire')}
+- tapOn: { id: cloud_backup_now }
+- assertVisible: { id: error }
+- tapOn: { id: cloud_backup_now }
+- assertNotVisible: { id: error }
+
+# Access removed in the Google account: Cacao asks to sign in again.
+- evalScript: ${http.get(GOOGLE + '/_revoke')}
+- tapOn: { id: cloud_backup_now }
+- assertVisible: { id: error }
+- tapOn: { id: cloud_backup_now }
+- tapOn: "Continue|繼續"
+- assertNotVisible: { id: error }
+
+- tapOn: { id: cloud_disable }
+- assertVisible: { id: cloud_enable }
+- evalScript: ${output.state = json(http.get(GOOGLE + '/_state').body)}
+- assertTrue: ${output.state.problems.length == 0}

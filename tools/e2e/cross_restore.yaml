@@ -1,0 +1,39 @@
+# A new phone: restore the other platform's file, sign in with the old PIN, see the same numbers, add $5.
+appId: com.ruru.cacao
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: onboarding_restore }
+- runFlow:
+    when:
+      platform: Android
+      notVisible: "cacao-.*\\.cacao"
+    commands:
+      - tapOn: Show roots
+      - tapOn: Downloads
+- tapOn:
+    text: "cacao-.*\\.cacao"
+- runFlow:
+    when: { true: "${PASSWORD != ''}" }
+    commands:
+      - tapOn:
+          text: Backup password
+          index: 1
+      - inputText: ${PASSWORD}
+      - tapOn:
+          id: import_password_ok
+- tapOn:
+    id: import_replace
+- waitForAnimationToEnd
+- launchApp
+- runFlow: subflows/parent_login.yaml
+- tapOn: { id: child_row_cacao }
+- assertVisible: { id: overview_savings, text: "\\$960" }
+- assertVisible: { id: overview_wallet, text: "\\$70" }
+- assertVisible: { id: overview_available, text: "\\$360" }
+- tapOn: { id: overview_income }
+- tapOn: { id: income_amount }
+- inputText: "5"
+- hideKeyboard
+- tapOn: { id: income_save }
+- assertVisible: { id: overview_savings, text: "\\$965" }

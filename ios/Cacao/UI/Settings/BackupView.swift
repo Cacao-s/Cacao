@@ -104,6 +104,7 @@ struct BackupView: View {
               .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("cloud_file")
           }
         }
         Button(strings(.backupGoogleDisable)) {

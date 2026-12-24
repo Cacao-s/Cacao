@@ -12,6 +12,15 @@ struct DriveFile: Decodable, Identifiable, Equatable, Sendable {
   }
 }
 
+func googleURL(_ address: String) -> URL {
+  #if DEBUG
+    if let fake = UserDefaults.standard.string(forKey: "fakeGoogle") {
+      return URL(string: address.replacing("https:/", with: fake, maxReplacements: 1))!
+    }
+  #endif
+  return URL(string: address)!
+}
+
 struct DriveClient: Sendable {
   let accessToken: String
   var session = URLSession.shared
@@ -32,7 +41,7 @@ struct DriveClient: Sendable {
   func upload(name: String, contents: Data) async throws {
     let boundary = "cacao-\(newId())"
     var request = URLRequest(
-      url: URL(string: "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart")!)
+      url: googleURL("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart"))
     request.httpMethod = "POST"
     request.setValue(
       "multipart/related; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
@@ -43,10 +52,9 @@ struct DriveClient: Sendable {
   /// Newest first.
   func list() async throws -> [DriveFile] {
     struct Page: Decodable { let files: [DriveFile] }
-    let url = URL(
-      string:
-        "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&orderBy=createdTime%20desc&pageSize=100&fields=files(id,name,createdTime)"
-    )!
+    let url = googleURL(
+      "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&orderBy=createdTime%20desc&pageSize=100&fields=files(id,name,createdTime)"
+    )
     return try JSONDecoder().decode(Page.self, from: await send(URLRequest(url: url))).files
   }
 
@@ -64,7 +72,7 @@ struct DriveClient: Sendable {
   }
 
   private func fileURL(_ file: DriveFile) -> URL {
-    URL(string: "https://www.googleapis.com/drive/v3/files")!.appending(path: file.id)
+    googleURL("https://www.googleapis.com/drive/v3/files").appending(path: file.id)
   }
 
   private func send(_ request: URLRequest) async throws -> Data {

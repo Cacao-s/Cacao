@@ -8,7 +8,7 @@ final class GoogleAuth: NSObject {
   enum Failure: Error { case notConfigured, cancelled, needsSignIn, rejected }
 
   private static let scope = "https://www.googleapis.com/auth/drive.appdata"
-  private static let tokenURL = URL(string: "https://oauth2.googleapis.com/token")!
+  private static let tokenURL = googleURL("https://oauth2.googleapis.com/token")
 
   private let clientId = Bundle.main.object(forInfoDictionaryKey: "GoogleClientID") as? String ?? ""
   private let keychain = KeychainItem(account: "google_refresh_token")
@@ -50,8 +50,8 @@ final class GoogleAuth: NSObject {
   private func authorize(verifier: String) async throws -> String {
     let state = Self.randomToken()
     let challenge = Self.urlSafe(Data(SHA256.hash(data: Data(verifier.utf8))))
-    var components = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
-    components.queryItems = [
+    let page = googleURL("https://accounts.google.com/o/oauth2/v2/auth")
+    let address = page.appending(queryItems: [
       URLQueryItem(name: "client_id", value: clientId),
       URLQueryItem(name: "redirect_uri", value: redirect),
       URLQueryItem(name: "response_type", value: "code"),
@@ -59,8 +59,8 @@ final class GoogleAuth: NSObject {
       URLQueryItem(name: "state", value: state),
       URLQueryItem(name: "code_challenge", value: challenge),
       URLQueryItem(name: "code_challenge_method", value: "S256"),
-    ]
-    let callback = try await present(components.url!)
+    ])
+    let callback = try await present(address)
     let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
     func item(_ name: String) -> String? { items.first { $0.name == name }?.value }
     guard item("state") == state, let code = item("code") else { throw Failure.cancelled }
