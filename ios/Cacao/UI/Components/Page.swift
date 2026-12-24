@@ -40,6 +40,13 @@ struct Page<Content: View, Footer: View>: View {
         .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
         .background(theme.colors.background)
+      } else if typing {
+        keyboardDone
+          .background(theme.colors.surface, in: .circle)
+          .overlay { Circle().strokeBorder(theme.colors.outline) }
+          .frame(maxWidth: .infinity, alignment: .trailing)
+          .padding(.horizontal, 20)
+          .padding(.bottom, 8)
       }
     }
     .background(theme.colors.background.ignoresSafeArea())
@@ -47,13 +54,6 @@ struct Page<Content: View, Footer: View>: View {
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) }
-      if Footer.self == EmptyView.self {
-        ToolbarItemGroup(placement: .keyboard) {
-          Spacer()
-          Button(strings(.actionDone)) { dismissKeyboard() }
-            .accessibilityIdentifier("keyboard_done")
-        }
-      }
     }
     .onReceive(keyboard(UIResponder.keyboardWillShowNotification)) { _ in typing = true }
     .onReceive(keyboard(UIResponder.keyboardWillHideNotification)) { _ in typing = false }

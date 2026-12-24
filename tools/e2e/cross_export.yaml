@@ -1,0 +1,19 @@
+# After cross_seed: export the same family again, with a password.
+appId: com.ruru.cacao
+---
+- launchApp
+- runFlow: subflows/parent_login.yaml
+- tapOn: { id: parent_settings }
+- tapOn: { id: settings_backup }
+- tapOn: { id: export_password }
+- inputText: cacao-pw
+# keyboard stays open (fb20261224a): on the iPhone, Export ignored the tap until Done was pressed.
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - hideKeyboard
+- tapOn: { id: backup_export }
+- tapOn:
+    text: "(?i)save|儲存"
+- assertNotVisible: { id: backup_status_none }
+- waitForAnimationToEnd
