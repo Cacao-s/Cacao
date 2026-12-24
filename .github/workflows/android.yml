@@ -42,3 +42,8 @@ jobs:
         with:
           name: test-reports
           path: android/app/build/reports/tests/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
