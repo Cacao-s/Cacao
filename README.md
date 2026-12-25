@@ -50,3 +50,9 @@ make ios-check    # iOS 的 CI 檢查：格式、單元測試、建置
 | [tools/](tools/) | 程式碼產生、CI、端對端測試 |
 | [infra/](infra/) | Google 雲端備份用的雲端設定（Terraform） |
 | [docs/](docs/) | 網站：首頁與隱私權政策，由 GitHub Pages 發布 |
+
+## 贊助
+
+贊助完全自願，不會解鎖任何功能。除了 Ko-fi，也可以用 [USDT 或 BTC](https://linzeyan.github.io/zh-tw/support/)。
+
+<a href="https://ko-fi.com/C7A32D2NFU"><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a>
