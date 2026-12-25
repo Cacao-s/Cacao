@@ -8,6 +8,8 @@ extension StoredRow {
   }
 }
 
+extension Account: DatabaseValueConvertible {}
+
 enum Role: String, Decodable, Sendable { case parent, elder, child }
 
 struct Member: StoredRow, Identifiable, Hashable {
@@ -54,6 +56,28 @@ struct LedgerEntry: StoredRow, Identifiable, Equatable {
   let note: String?
   let message: String?
   let voided: Bool
+
+  init(row: Row) throws {
+    id = row["id"]
+    groupId = row["group_id"]
+    childId = row["child_id"]
+    account = row["account"]
+    kind = row["kind"]
+    amount = row["amount"]
+    occurredOn = row["occurred_on"]
+    sourceId = row["source_id"]
+    goalId = row["goal_id"]
+    note = row["note"]
+    message = row["message"]
+    voided = row["voided"]
+  }
+}
+
+struct LedgerSum: StoredRow {
+  let account: Account
+  let kind: String
+  let goalId: String?
+  let amount: Int
 }
 
 struct AllowanceSchedule: StoredRow, Identifiable, Equatable {

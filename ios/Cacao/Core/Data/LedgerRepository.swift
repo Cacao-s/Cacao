@@ -26,29 +26,48 @@ struct LedgerRepository {
   }
 
   static func balances(_ db: Database, _ childId: String) throws -> Balances {
-    let entries = try fetchEntries(db, childId)
-    return BalanceCalculator.calculate(
-      lines: entries.map {
-        LedgerLine(
-          groupId: $0.groupId, account: $0.account, kind: $0.kind, amount: $0.amount,
-          goalId: $0.goalId)
-      },
-      voidedGroups: Set(entries.filter(\.voided).map(\.groupId)),
-      goals: try GoalRepository.states(db, childId))
-  }
-
-  func entries(_ childId: String) -> [LedgerEntry] {
-    db.read { try Self.fetchEntries($0, childId) }
-  }
-
-  private static func fetchEntries(_ db: Database, _ childId: String) throws -> [LedgerEntry] {
-    try LedgerEntry.fetchAll(
+    let sums = try LedgerSum.fetchAll(
       db,
       sql: """
-        SELECT e.*, EXISTS (SELECT 1 FROM ledger_void v WHERE v.group_id = e.group_id) AS voided
-        FROM ledger_entry e WHERE e.child_id = ?
-        ORDER BY e.occurred_on DESC, e.created_at DESC, e.rowid DESC
+        SELECT account, kind, goal_id, SUM(amount) AS amount FROM ledger_entry
+        WHERE child_id = ? AND group_id NOT IN (SELECT group_id FROM ledger_void)
+        GROUP BY account, kind, goal_id
         """, arguments: [childId])
+    return BalanceCalculator.calculate(
+      lines: sums.map {
+        LedgerLine(
+          groupId: "", account: $0.account, kind: $0.kind, amount: $0.amount, goalId: $0.goalId)
+      },
+      voidedGroups: [], goals: try GoalRepository.states(db, childId))
+  }
+
+  func entries(_ childId: String, _ account: Account? = nil) -> [LedgerEntry] {
+    db.read {
+      try LedgerEntry.fetchAll(
+        $0,
+        sql: """
+          SELECT e.*, EXISTS (SELECT 1 FROM ledger_void v WHERE v.group_id = e.group_id) AS voided
+          FROM ledger_entry e WHERE e.child_id = ? AND e.account IN (?, ?)
+          ORDER BY e.occurred_on DESC, e.created_at DESC, e.rowid DESC
+          """,
+        arguments: [
+          childId, (account ?? .savings).rawValue, (account ?? .wallet).rawValue,
+        ])
+    }
+  }
+
+  func latestGift(_ childId: String) -> LedgerEntry? {
+    db.read {
+      try LedgerEntry.fetchOne(
+        $0,
+        sql: """
+          SELECT e.*, 0 AS voided FROM ledger_entry e
+          WHERE e.child_id = ? AND e.account = 'savings' AND e.kind LIKE 'income_%'
+            AND e.source_id IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM ledger_void v WHERE v.group_id = e.group_id)
+          ORDER BY e.occurred_on DESC, e.created_at DESC, e.rowid DESC LIMIT 1
+          """, arguments: [childId])
+    }
   }
 
   func addIncome(

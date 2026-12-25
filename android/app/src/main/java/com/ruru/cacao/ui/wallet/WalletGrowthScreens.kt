@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +43,7 @@ import com.ruru.cacao.R
 import com.ruru.cacao.data.LedgerResult
 import com.ruru.cacao.data.ageYear
 import com.ruru.cacao.db.EntriesForChild
+import com.ruru.cacao.domain.Account
 import com.ruru.cacao.ui.AppViewModel
 import com.ruru.cacao.ui.Screen
 import com.ruru.cacao.ui.components.Body
@@ -49,6 +51,7 @@ import com.ruru.cacao.ui.components.ErrorText
 import com.ruru.cacao.ui.components.PlainField
 import com.ruru.cacao.ui.components.PrimaryButton
 import com.ruru.cacao.ui.components.ScreenColumn
+import com.ruru.cacao.ui.components.ScreenList
 import com.ruru.cacao.ui.components.Title
 import com.ruru.cacao.ui.ledger.money
 import com.ruru.cacao.ui.theme.Cacao
@@ -74,7 +77,7 @@ private enum class WalletForm { NONE, EXPENSE, CALIBRATE }
 fun WalletScreen(vm: AppViewModel, childId: String, parentId: String?) {
     val child = vm.member(childId) ?: return
     val balance = remember(vm.ledgerVersion, childId) { vm.ledger.balances(childId).wallet }
-    val entries = remember(vm.ledgerVersion, childId) { vm.ledger.entries(childId).filter { it.account == "wallet" } }
+    val entries = remember(vm.ledgerVersion, childId) { vm.ledger.entries(childId, Account.WALLET) }
     val actor = parentId ?: childId
     var form by remember { mutableStateOf(WalletForm.NONE) }
     var amount by remember { mutableStateOf("") }
@@ -83,7 +86,7 @@ fun WalletScreen(vm: AppViewModel, childId: String, parentId: String?) {
     var pendingVoid by remember { mutableStateOf<EntriesForChild?>(null) }
     val invalid = stringResource(R.string.amount_invalid)
 
-    ScreenColumn(Modifier.verticalScroll(rememberScrollState())) {
+    ScreenList({
         Header(if (parentId != null) stringResource(R.string.wallet_title_child, child.name) else stringResource(R.string.wallet_title)) { back(vm, childId, parentId) }
         Column(
             Modifier
@@ -132,7 +135,8 @@ fun WalletScreen(vm: AppViewModel, childId: String, parentId: String?) {
             WalletForm.NONE -> Unit
         }
         Body(stringResource(if (parentId != null) R.string.wallet_parent_hint else R.string.wallet_hint))
-        entries.forEach { e ->
+    }) {
+        items(entries, key = { it.id }) { e ->
             val voided = e.voided > 0
             Row(
                 modifier = Modifier

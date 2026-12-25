@@ -95,9 +95,7 @@ fun ChildHomeScreen(vm: AppViewModel, childId: String) {
     val b = remember(vm.ledgerVersion, childId) { vm.ledger.balances(childId) }
     val topGoal = remember(vm.ledgerVersion, childId) { vm.goals.views(childId).firstOrNull { it.state.status != com.ruru.cacao.domain.GoalStatus.COMPLETED } }
     val names = vm.memberList.associate { it.id to it.name }
-    val gift = remember(vm.ledgerVersion, childId) {
-        vm.ledger.entries(childId).firstOrNull { it.voided == 0L && it.kind.startsWith("income_") && it.source_id != null }
-    }
+    val gift = remember(vm.ledgerVersion, childId) { vm.ledger.latestGift(childId) }
     ScreenColumn {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Title(stringResource(R.string.child_greeting, child.name), Modifier.weight(1f).testTag("child_home_title"))

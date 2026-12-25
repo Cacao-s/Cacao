@@ -17,7 +17,7 @@ GRADLE       := cd android && $(RUN) ./gradlew --console=plain
 IOS_DERIVED  := ios/build
 IOS_BUILD    := xcodebuild -project ios/Cacao.xcodeproj -derivedDataPath $(IOS_DERIVED) -quiet
 IOS_ARCHIVE  := $(IOS_DERIVED)/Cacao.xcarchive
-IOS_SOURCES  := ios/Cacao/App ios/Cacao/Core ios/Cacao/UI ios/CoreTests ios/SnapshotTests
+IOS_SOURCES  := ios/Cacao/App ios/Cacao/Core ios/Cacao/UI ios/CoreTests ios/SnapshotTests ios/StressUITests
 SIMULATOR    ?= Cacao iPhone 17 Pro Max
 RECORD       ?=
 APP_VERSION   = $(shell sed -n 's/^ *versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)

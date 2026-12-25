@@ -111,6 +111,18 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.cacao.snapshottests
         GENERATE_INFOPLIST_FILE: YES
 
+  StressUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StressUITests
+    dependencies:
+      - target: Cacao
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zeyanlin.cacao.stressuitests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   Cacao:
     build:
@@ -133,3 +145,11 @@ schemes:
     test:
       targets:
         - SnapshotTests
+  StressUITests:
+    build:
+      targets:
+        Cacao: [test]
+        StressUITests: [test]
+    test:
+      targets:
+        - StressUITests

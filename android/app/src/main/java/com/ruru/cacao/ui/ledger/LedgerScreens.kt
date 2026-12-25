@@ -47,6 +47,7 @@ import com.ruru.cacao.data.LedgerResult
 import com.ruru.cacao.data.Role
 import com.ruru.cacao.data.roleEnum
 import com.ruru.cacao.db.EntriesForChild
+import com.ruru.cacao.domain.Account
 import com.ruru.cacao.ui.AppViewModel
 import com.ruru.cacao.ui.Screen
 import com.ruru.cacao.ui.components.Body
@@ -252,9 +253,7 @@ fun PayoutScreen(vm: AppViewModel, parentId: String, childId: String) {
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun LedgerScreen(vm: AppViewModel, parentId: String, childId: String) {
-    val entries = remember(vm.ledgerVersion, childId) {
-        vm.ledger.entries(childId).filter { it.account == "savings" }
-    }
+    val entries = remember(vm.ledgerVersion, childId) { vm.ledger.entries(childId, Account.SAVINGS) }
     var pendingVoid by remember { mutableStateOf<EntriesForChild?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val negative = stringResource(R.string.void_negative)

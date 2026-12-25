@@ -161,6 +161,24 @@ struct LedgerTests {
     #expect(family.ledger.entries(family.ann).filter(\.voided).count == 2)
   }
 
+  @Test func theGiftCardSkipsVoidedIncomeAndIncomeFromNobody() throws {
+    let ledger = family.ledger
+    #expect(ledger.latestGift(family.ann) == nil)
+    family.income(500)
+    family.income(200)
+    let mistake = try #require(ledger.entries(family.ann).first { $0.amount == 200 })
+    _ = ledger.voidGroup(mistake.groupId, voidedBy: family.mom)
+    _ = ledger.payout(childId: family.ann, amount: 100, recordedBy: family.mom)
+    #expect(ledger.latestGift(family.ann)?.amount == 500)
+  }
+
+  @Test func eachBookShowsItsOwnRecords() {
+    family.income(500)
+    _ = family.ledger.payout(childId: family.ann, amount: 300, recordedBy: family.mom)
+    #expect(family.ledger.entries(family.ann, .savings).map(\.amount) == [-300, 500])
+    #expect(family.ledger.entries(family.ann, .wallet).map(\.amount) == [300])
+  }
+
   @Test func voidingCannotMakeSavingsNegative() throws {
     family.income(500)
     let income = try #require(family.ledger.entries(family.ann).first)

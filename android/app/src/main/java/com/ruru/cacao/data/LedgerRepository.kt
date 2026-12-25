@@ -2,6 +2,7 @@ package com.ruru.cacao.data
 
 import com.ruru.cacao.db.CacaoDatabase
 import com.ruru.cacao.db.EntriesForChild
+import com.ruru.cacao.db.LatestGift
 import com.ruru.cacao.domain.Account
 import com.ruru.cacao.domain.BalanceCalculator
 import com.ruru.cacao.domain.Balances
@@ -33,9 +34,12 @@ class LedgerRepository(
 ) {
     private val queries get() = db.ledgerQueries
 
-    fun balances(childId: String): Balances = BalanceCalculator.calculate(lines(childId), voidedGroups(childId), goals(childId))
+    fun balances(childId: String): Balances = BalanceCalculator.calculate(sums(childId), emptySet(), goals(childId))
 
-    fun entries(childId: String): List<EntriesForChild> = queries.entriesForChild(childId).executeAsList()
+    fun entries(childId: String, account: Account? = null): List<EntriesForChild> =
+        queries.entriesForChild(childId, (account?.let(::listOf) ?: Account.entries).map { it.name.lowercase() }).executeAsList()
+
+    fun latestGift(childId: String): LatestGift? = queries.latestGift(childId).executeAsOneOrNull()
 
     /** 記收入；現金留在孩子手上時同一組再記一筆出金到錢包（三筆） */
     fun addIncome(
@@ -120,11 +124,9 @@ class LedgerRepository(
         return LedgerResult.Ok
     }
 
-    private fun lines(childId: String): List<LedgerLine> = entries(childId).map {
-        LedgerLine(it.group_id, Account.valueOf(it.account.uppercase()), it.kind, it.amount, it.goal_id)
+    private fun sums(childId: String): List<LedgerLine> = queries.sumsForChild(childId).executeAsList().map {
+        LedgerLine("", Account.valueOf(it.account.uppercase()), it.kind, it.amount, it.goal_id)
     }
-
-    private fun voidedGroups(childId: String): Set<String> = queries.voidedGroupsForChild(childId).executeAsList().toSet()
 
     private fun insert(
         group: String, childId: String, account: Account, kind: String, amount: Long,

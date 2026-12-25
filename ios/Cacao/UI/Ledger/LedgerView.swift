@@ -9,7 +9,7 @@ struct LedgerView: View {
   let childId: String
 
   var body: some View {
-    let entries = model.entries(childId).filter { $0.account == .savings }
+    let entries = model.entries(childId, .savings)
     Page(title: strings(.ledgerTitle)) {
       ErrorText(error.map { strings($0) })
       if entries.isEmpty {
@@ -144,7 +144,7 @@ struct WalletView: View {
   let parentId: String?
 
   var body: some View {
-    let entries = model.entries(childId).filter { $0.account == .wallet }
+    let entries = model.entries(childId, .wallet)
     Page(
       title: parentId == nil
         ? strings(.walletTitle) : strings(.walletTitleChild, model.name(childId))

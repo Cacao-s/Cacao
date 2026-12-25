@@ -97,8 +97,12 @@ final class AppModel {
     query("balances-\(child)") { data.ledger.balances(child) }
   }
 
-  func entries(_ child: String) -> [LedgerEntry] {
-    query("entries-\(child)") { data.ledger.entries(child) }
+  func entries(_ child: String, _ account: Account) -> [LedgerEntry] {
+    query("entries-\(child)-\(account)") { data.ledger.entries(child, account) }
+  }
+
+  func latestGift(_ child: String) -> LedgerEntry? {
+    query("gift-\(child)") { data.ledger.latestGift(child) }
   }
 
   func goals(_ child: String) -> [GoalView] {

@@ -94,7 +94,7 @@ struct ChildHomeView: View {
           .padding(18)
           .card()
         }
-        if let gift { GiftCard(entry: gift) }
+        if let gift = model.latestGift(childId) { GiftCard(entry: gift) }
         TileGrid(items: tiles)
         passwordButton(child)
       }
@@ -109,12 +109,6 @@ struct ChildHomeView: View {
           .accessibilityIdentifier("child_lock")
         }
       }
-    }
-  }
-
-  private var gift: LedgerEntry? {
-    model.entries(childId).first {
-      !$0.voided && $0.kind.hasPrefix("income_") && $0.sourceId != nil
     }
   }
 

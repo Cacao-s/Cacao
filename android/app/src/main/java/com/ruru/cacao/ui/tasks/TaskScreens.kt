@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,12 +45,13 @@ import com.ruru.cacao.ui.components.ErrorText
 import com.ruru.cacao.ui.components.PlainField
 import com.ruru.cacao.ui.components.PrimaryButton
 import com.ruru.cacao.ui.components.ScreenColumn
+import com.ruru.cacao.ui.components.ScreenList
 import com.ruru.cacao.ui.components.Title
 import com.ruru.cacao.ui.ledger.money
 import com.ruru.cacao.ui.theme.Cacao
 
 @Composable
-private fun Card(tag: String, content: @Composable () -> Unit) {
+private fun Card(tag: String, content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -243,7 +246,7 @@ fun ChildTasksScreen(vm: AppViewModel, childId: String) {
     val proposals = remember(vm.ledgerVersion, childId) { vm.tasks.proposals(childId) }
     val names = vm.memberList.associate { it.id to it.name }
     var idea by remember { mutableStateOf("") }
-    ScreenColumn(Modifier.verticalScroll(rememberScrollState())) {
+    ScreenList({
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { vm.go(Screen.ChildHome(childId)) }, modifier = Modifier.testTag("back")) {
                 Text("‹", color = Cacao.colors.primary, fontSize = 22.sp)
@@ -287,7 +290,8 @@ fun ChildTasksScreen(vm: AppViewModel, childId: String) {
             ) { Text(stringResource(R.string.task_propose_save), fontWeight = FontWeight.Bold) }
         }
         if (done.isNotEmpty()) Body(stringResource(R.string.task_done_section))
-        done.forEach { task ->
+    }) {
+        items(done, key = { it.id }) { task ->
             Card("task_completed_${task.title}") {
                 Text(task.title, color = Cacao.colors.muted, modifier = Modifier.weight(1f))
                 Text("+" + money(task.reward_amount), fontFamily = Cacao.fonts.number, fontWeight = FontWeight.Bold, color = Cacao.colors.secondary)
