@@ -1,0 +1,242 @@
+{
+  "description": "兩支手機合併資料的共用測試案例。Android 與 iOS 的單元測試都跑這一份。規則見 data-model.md〈兩支手機的合併〉。兩支手機都先有 family 的資料，各自再做 mine、theirs；合併後兩邊要一樣，再合併一次不能有變化。",
+  "family": [
+    "INSERT INTO member(id, role, name, avatar_color, pin_hash, created_at, updated_at) VALUES ('mom', 'parent', '媽媽', 'peach', 'h', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO member(id, role, name, avatar_color, pin_hash, created_at, updated_at) VALUES ('dad', 'parent', '爸爸', 'mint', 'h', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO member(id, role, name, avatar_color, created_at, updated_at) VALUES ('grandpa', 'elder', '爺爺', 'lilac', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO member(id, role, name, birthday, avatar_color, created_at, updated_at) VALUES ('ann', 'child', '小安', '2017-03-12', 'sky', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO elder_side(elder_id, parent_id, created_at, updated_at) VALUES ('grandpa', 'mom', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO allowance_schedule(id, child_id, source_id, amount, period, weekday, active_from, created_at, updated_at) VALUES ('weekly', 'ann', 'mom', 100, 'weekly', 1, '2027-01-04', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO goal(id, child_id, name, target_amount, priority, created_by, created_at, updated_at) VALUES ('lego', 'ann', '樂高', 1200, 1, 'ann', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by, created_at, updated_at) VALUES ('dishes', 'b1', 'ann', '洗碗', 50, 'mom', 'mom', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO task_proposal(id, child_id, title, created_at, updated_at) VALUES ('car', 'ann', '洗車', '2027-01-01T00:00:00Z', '2027-01-01T00:00:00Z')",
+    "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, created_at) VALUES ('gift', 'gift', 'ann', 'savings', 'income_onetime', 1000, '2027-01-01', 'mom', 'mom', '2027-01-01T00:00:00Z')"
+  ],
+  "cases": [
+    {
+      "name": "各自記的錢都留下",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, created_at) VALUES ('m1', 'm1', 'ann', 'savings', 'income_onetime', 300, '2027-01-05', 'mom', 'mom', '2027-01-05T01:00:00Z')"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('t1', 'tg', 'ann', 'savings', 'payout', -200, '2027-01-05', 'dad', '2027-01-05T02:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('t2', 'tg', 'ann', 'wallet', 'payout', 200, '2027-01-05', 'dad', '2027-01-05T02:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT account, SUM(amount) FROM ledger_entry GROUP BY account ORDER BY account", "rows": [["savings", 1100], ["wallet", 200]] }
+      ]
+    },
+    {
+      "name": "對方新增的每一種資料都加進來，順序不影響外鍵",
+      "mine": [],
+      "theirs": [
+        "INSERT INTO member(id, role, name, birthday, avatar_color, password_hash, sort_order, created_at, updated_at) VALUES ('ben', 'child', '小明', '2021-08-05', 'butter', 'pw', 4, '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO member(id, role, name, avatar_color, created_at, updated_at) VALUES ('aunt', 'elder', '姑姑', 'rose', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO elder_side(elder_id, parent_id, created_at, updated_at) VALUES ('aunt', 'dad', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO allowance_schedule(id, child_id, source_id, amount, period, month_day, active_from, created_at, updated_at) VALUES ('monthly', 'ben', 'aunt', 500, 'monthly', 5, '2027-01-05', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO goal(id, child_id, name, target_amount, priority, fill_enabled, created_by, created_at, updated_at) VALUES ('bike', 'ben', '腳踏車', 400, 1, 0, 'ben', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by, created_at, updated_at) VALUES ('read', 'b2', 'ben', '讀書', 30, 'aunt', 'dad', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO task_proposal(id, child_id, title, created_at, updated_at) VALUES ('plants', 'ben', '澆花', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('monthly:2027-01-05', 'monthly:2027-01-05', 'ben', 'savings', 'income_allowance', 500, '2027-01-05', 'aunt', 'monthly', '2027-01-05', '2027-01-05T00:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, goal_id, note, message, recorded_by, created_at) VALUES ('t1', 't1', 'ben', 'savings', 'income_onetime', 20, '2027-01-05', 'aunt', 'bike', '紅包', '加油', 'dad', '2027-01-05T00:00:00Z')",
+        "INSERT INTO ledger_void(id, group_id, voided_by, created_at) VALUES ('t1', 't1', 'dad', '2027-01-05T01:00:00Z')",
+        "INSERT INTO goal_event(id, goal_id, kind, amount, member_id, created_at) VALUES ('ev1', 'bike', 'confirmed', 400, 'ben', '2027-01-05T02:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, note, created_at) VALUES ('read', 'read', 'ben', 'savings', 'income_task', 30, '2027-01-05', 'aunt', 'dad', '讀書', '2027-01-05T03:00:00Z')",
+        "INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at) VALUES ('read', 'read', 'dad', 'read', '2027-01-05T03:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT name, password_hash, sort_order FROM member WHERE id = 'ben'", "rows": [["小明", "pw", 4]] },
+        { "sql": "SELECT parent_id FROM elder_side WHERE elder_id = 'aunt'", "rows": [["dad"]] },
+        { "sql": "SELECT amount, month_day FROM allowance_schedule WHERE id = 'monthly'", "rows": [[500, 5]] },
+        { "sql": "SELECT name, fill_enabled FROM goal WHERE id = 'bike'", "rows": [["腳踏車", 0]] },
+        { "sql": "SELECT title, reward_amount FROM task WHERE id = 'read'", "rows": [["讀書", 30]] },
+        { "sql": "SELECT title FROM task_proposal WHERE id = 'plants'", "rows": [["澆花"]] },
+        { "sql": "SELECT SUM(amount) FROM ledger_entry WHERE child_id = 'ben' AND group_id NOT IN (SELECT group_id FROM ledger_void)", "rows": [[530]] },
+        { "sql": "SELECT goal_id, note, message FROM ledger_entry WHERE id = 't1'", "rows": [["bike", "紅包", "加油"]] },
+        { "sql": "SELECT kind, amount FROM goal_event", "rows": [["confirmed", 400]] },
+        { "sql": "SELECT verified_by FROM task_completion", "rows": [["dad"]] }
+      ]
+    },
+    {
+      "name": "對方新增了小明，又把原本的任務改給他",
+      "mine": [],
+      "theirs": [
+        "INSERT INTO member(id, role, name, birthday, avatar_color, created_at, updated_at) VALUES ('ben', 'child', '小明', '2021-08-05', 'butter', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "UPDATE task SET child_id = 'ben', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'dishes'"
+      ],
+      "expect": [{ "sql": "SELECT child_id FROM task", "rows": [["ben"]] }]
+    },
+    {
+      "name": "同一期零用錢只發一次",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-04T01:00:00Z')"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-05T01:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-11', 'weekly:2027-01-11', 'ann', 'savings', 'income_allowance', 100, '2027-01-11', 'mom', 'weekly', '2027-01-11', '2027-01-11T01:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT allowance_due, amount, created_at FROM ledger_entry WHERE allowance_id IS NOT NULL ORDER BY allowance_due", "rows": [["2027-01-04", 100, "2027-01-04T01:00:00Z"], ["2027-01-11", 100, "2027-01-11T01:00:00Z"]] }
+      ]
+    },
+    {
+      "name": "兩位父母都驗收同一個任務，只入帳一次，算先驗收的那位",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, created_at) VALUES ('dishes', 'dishes', 'ann', 'savings', 'income_task', 50, '2027-01-05', 'mom', 'mom', '2027-01-05T02:00:00Z')",
+        "INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at) VALUES ('dishes', 'dishes', 'mom', 'dishes', '2027-01-05T02:00:00Z')"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, created_at) VALUES ('dishes', 'dishes', 'ann', 'savings', 'income_task', 50, '2027-01-05', 'mom', 'dad', '2027-01-05T01:00:00Z')",
+        "INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at) VALUES ('dishes', 'dishes', 'dad', 'dishes', '2027-01-05T01:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT recorded_by, amount FROM ledger_entry WHERE kind = 'income_task'", "rows": [["dad", 50]] },
+        { "sql": "SELECT verified_by, completed_at FROM task_completion", "rows": [["dad", "2027-01-05T01:00:00Z"]] }
+      ]
+    },
+    {
+      "name": "兩邊都作廢同一筆",
+      "mine": ["INSERT INTO ledger_void(id, group_id, voided_by, created_at) VALUES ('gift', 'gift', 'mom', '2027-01-05T01:00:00Z')"],
+      "theirs": ["INSERT INTO ledger_void(id, group_id, voided_by, created_at) VALUES ('gift', 'gift', 'dad', '2027-01-05T02:00:00Z')"],
+      "expect": [{ "sql": "SELECT group_id, voided_by FROM ledger_void", "rows": [["gift", "mom"]] }]
+    },
+    {
+      "name": "兩邊都給同一個提議設金額，只有一個任務，用比較晚設的金額",
+      "mine": [
+        "INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by, created_at, updated_at) VALUES ('car', 'car', 'ann', '洗車', 80, 'mom', 'ann', '2027-01-05T01:00:00Z', '2027-01-05T01:00:00Z')",
+        "UPDATE task_proposal SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'car'"
+      ],
+      "theirs": [
+        "INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by, created_at, updated_at) VALUES ('car', 'car', 'ann', '洗車', 60, 'dad', 'ann', '2027-01-05T02:00:00Z', '2027-01-05T02:00:00Z')",
+        "UPDATE task_proposal SET deleted_at = '2027-01-05T02:00:00Z', updated_at = '2027-01-05T02:00:00Z' WHERE id = 'car'"
+      ],
+      "expect": [
+        { "sql": "SELECT reward_amount, issuer_id FROM task WHERE id = 'car'", "rows": [[60, "dad"]] },
+        { "sql": "SELECT COUNT(*) FROM task_proposal WHERE deleted_at IS NULL", "rows": [[0]] }
+      ]
+    },
+    {
+      "name": "同一筆資料兩邊都改過，晚改的算，不管改了幾次",
+      "mine": [
+        "UPDATE member SET name = '安安', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'ann'",
+        "UPDATE member SET name = '小安安', updated_at = '2027-01-05T02:00:00Z' WHERE id = 'ann'",
+        "UPDATE elder_side SET parent_id = 'dad', updated_at = '2027-01-05T04:00:00Z' WHERE elder_id = 'grandpa'"
+      ],
+      "theirs": [
+        "UPDATE member SET name = 'Ann', updated_at = '2027-01-05T03:00:00Z' WHERE id = 'ann'",
+        "UPDATE elder_side SET parent_id = 'mom', updated_at = '2027-01-05T03:00:00Z' WHERE elder_id = 'grandpa'"
+      ],
+      "expect": [
+        { "sql": "SELECT name FROM member WHERE id = 'ann'", "rows": [["Ann"]] },
+        { "sql": "SELECT parent_id FROM elder_side", "rows": [["dad"]] }
+      ]
+    },
+    {
+      "name": "一邊刪除、另一邊之後才改：還是刪除",
+      "mine": [
+        "UPDATE goal SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'lego'",
+        "UPDATE task SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'dishes'",
+        "UPDATE allowance_schedule SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'weekly'",
+        "UPDATE member SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'grandpa'"
+      ],
+      "theirs": [
+        "UPDATE goal SET priority = 2, updated_at = '2027-01-05T02:00:00Z' WHERE id = 'lego'",
+        "UPDATE task SET reward_amount = 70, updated_at = '2027-01-05T02:00:00Z' WHERE id = 'dishes'",
+        "UPDATE allowance_schedule SET amount = 150, updated_at = '2027-01-05T02:00:00Z' WHERE id = 'weekly'",
+        "UPDATE member SET name = '阿公', updated_at = '2027-01-05T02:00:00Z' WHERE id = 'grandpa'"
+      ],
+      "expect": [
+        { "sql": "SELECT priority, deleted_at FROM goal", "rows": [[2, "2027-01-05T01:00:00Z"]] },
+        { "sql": "SELECT reward_amount, deleted_at FROM task", "rows": [[70, "2027-01-05T01:00:00Z"]] },
+        { "sql": "SELECT amount, deleted_at FROM allowance_schedule", "rows": [[150, "2027-01-05T01:00:00Z"]] },
+        { "sql": "SELECT name, deleted_at FROM member WHERE id = 'grandpa'", "rows": [["阿公", "2027-01-05T01:00:00Z"]] }
+      ]
+    },
+    {
+      "name": "一邊刪除任務、另一邊已經驗收：錢留著",
+      "mine": ["UPDATE task SET deleted_at = '2027-01-05T01:00:00Z', updated_at = '2027-01-05T01:00:00Z' WHERE id = 'dishes'"],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, recorded_by, created_at) VALUES ('dishes', 'dishes', 'ann', 'savings', 'income_task', 50, '2027-01-05', 'mom', 'dad', '2027-01-05T02:00:00Z')",
+        "INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at) VALUES ('dishes', 'dishes', 'dad', 'dishes', '2027-01-05T02:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT SUM(amount) FROM ledger_entry WHERE account = 'savings'", "rows": [[1050]] },
+        { "sql": "SELECT COUNT(*) FROM task_completion", "rows": [[1]] }
+      ]
+    },
+    {
+      "name": "一邊驗收、另一邊又改了任務：任務照驗收時的內容",
+      "mine": [
+        "INSERT INTO member(id, role, name, birthday, avatar_color, created_at, updated_at) VALUES ('ben', 'child', '小明', '2021-08-05', 'butter', '2027-01-05T00:00:00Z', '2027-01-05T00:00:00Z')",
+        "UPDATE task SET child_id = 'ben', title = '洗碗和擦桌子', reward_amount = 80, issuer_id = 'dad', updated_at = '2027-01-05T03:00:00Z' WHERE id = 'dishes'"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, note, recorded_by, created_at) VALUES ('dishes', 'dishes', 'ann', 'savings', 'income_task', 50, '2027-01-05', 'mom', '洗碗', 'dad', '2027-01-05T02:00:00Z')",
+        "INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at) VALUES ('dishes', 'dishes', 'dad', 'dishes', '2027-01-05T02:00:00Z')"
+      ],
+      "expect": [{ "sql": "SELECT child_id, title, reward_amount, issuer_id FROM task", "rows": [["ann", "洗碗", 50, "mom"]] }]
+    },
+    {
+      "name": "父母改了目標金額，孩子之後排序：新的金額和新的順序都留下",
+      "mine": [
+        "UPDATE goal SET target_amount = 1500, updated_at = '2027-01-05T01:00:00Z' WHERE id = 'lego'",
+        "INSERT INTO goal_event(id, goal_id, kind, amount, member_id, created_at) VALUES ('e1', 'lego', 'target_changed', 1500, 'mom', '2027-01-05T01:00:00Z')"
+      ],
+      "theirs": ["UPDATE goal SET priority = 3, updated_at = '2027-01-05T02:00:00Z' WHERE id = 'lego'"],
+      "expect": [{ "sql": "SELECT target_amount, priority FROM goal", "rows": [[1500, 3]] }]
+    },
+    {
+      "name": "暫停零用錢之後，另一支手機還照舊發的那幾期要作廢",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-06T01:00:00Z')",
+        "UPDATE allowance_schedule SET paused = 1, updated_at = '2027-01-06T01:00:01Z' WHERE id = 'weekly'"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-04T01:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-11', 'weekly:2027-01-11', 'ann', 'savings', 'income_allowance', 100, '2027-01-11', 'mom', 'weekly', '2027-01-11', '2027-01-11T01:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT SUM(amount) FROM ledger_entry WHERE group_id NOT IN (SELECT group_id FROM ledger_void)", "rows": [[1100]] },
+        { "sql": "SELECT group_id, voided_by FROM ledger_void", "rows": [["weekly:2027-01-11", "mom"]] }
+      ]
+    },
+    {
+      "name": "刪除零用錢之後又被另一支手機改過：刪除後發的照樣作廢",
+      "mine": ["UPDATE allowance_schedule SET deleted_at = '2027-01-10T00:00:00Z', updated_at = '2027-01-10T00:00:00Z' WHERE id = 'weekly'"],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-11', 'weekly:2027-01-11', 'ann', 'savings', 'income_allowance', 100, '2027-01-11', 'mom', 'weekly', '2027-01-11', '2027-01-11T01:00:00Z')",
+        "UPDATE allowance_schedule SET amount = 200, updated_at = '2027-01-12T00:00:00Z' WHERE id = 'weekly'"
+      ],
+      "expect": [{ "sql": "SELECT group_id FROM ledger_void", "rows": [["weekly:2027-01-11"]] }]
+    },
+    {
+      "name": "改了零用錢金額之後，另一支手機還用舊金額發的那期改成新金額",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-04T01:00:00Z')",
+        "UPDATE allowance_schedule SET amount = 150, source_id = 'dad', updated_at = '2027-01-10T00:00:00Z' WHERE id = 'weekly'",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-11', 'weekly:2027-01-11', 'ann', 'savings', 'income_allowance', 150, '2027-01-11', 'dad', 'weekly', '2027-01-11', '2027-01-11T05:00:00Z')"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-04', 'weekly:2027-01-04', 'ann', 'savings', 'income_allowance', 100, '2027-01-04', 'mom', 'weekly', '2027-01-04', '2027-01-04T01:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, source_id, allowance_id, allowance_due, created_at) VALUES ('weekly:2027-01-11', 'weekly:2027-01-11', 'ann', 'savings', 'income_allowance', 100, '2027-01-11', 'mom', 'weekly', '2027-01-11', '2027-01-11T01:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT allowance_due, amount, source_id FROM ledger_entry WHERE allowance_id IS NOT NULL ORDER BY allowance_due", "rows": [["2027-01-04", 100, "mom"], ["2027-01-11", 150, "dad"]] }
+      ]
+    },
+    {
+      "name": "兩邊各自提領，加起來超過存款：兩筆都留著，存款是負的",
+      "mine": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('m1', 'mg', 'ann', 'savings', 'payout', -800, '2027-01-05', 'mom', '2027-01-05T01:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('m2', 'mg', 'ann', 'wallet', 'payout', 800, '2027-01-05', 'mom', '2027-01-05T01:00:00Z')"
+      ],
+      "theirs": [
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('t1', 'tg', 'ann', 'savings', 'payout', -700, '2027-01-05', 'dad', '2027-01-05T02:00:00Z')",
+        "INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on, recorded_by, created_at) VALUES ('t2', 'tg', 'ann', 'wallet', 'payout', 700, '2027-01-05', 'dad', '2027-01-05T02:00:00Z')"
+      ],
+      "expect": [
+        { "sql": "SELECT account, SUM(amount) FROM ledger_entry GROUP BY account ORDER BY account", "rows": [["savings", -500], ["wallet", 1500]] }
+      ]
+    }
+  ]
+}

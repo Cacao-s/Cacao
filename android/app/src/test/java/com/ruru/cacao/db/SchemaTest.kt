@@ -76,6 +76,27 @@ class SchemaTest {
     }
 
     @Test
+    fun oldRecordsGetTheIdsNewOnesUse() {
+        val driver = v1Driver()
+        val old = CacaoDatabase(driver)
+        old.ledgerQueries.insertMember("mom", "parent", "媽媽", null, "brown", "h", now, now)
+        old.ledgerQueries.insertMember("ann", "child", "小安", "2017-03-12", "peach", null, now, now)
+        old.allowanceQueries.insert("s", "ann", "mom", 10, "daily", null, null, "2026-11-01", now, now)
+        old.ledgerQueries.insertAllowanceEntry("r1", "r1", "ann", 10, "2026-11-01", "mom", "s", "2026-11-01", now)
+        old.ledgerQueries.insertAllowanceEntry("r2", "r2", "ann", 10, "2026-11-02", "mom", "s", "2026-11-02", now)
+        old.taskQueries.insert("t1", "b", "ann", "洗碗", 50, "mom", "mom", now, now)
+        old.ledgerQueries.insertEntry("r3", "g3", "ann", "savings", "income_task", 50, "2026-11-02", "mom", null, null, null, "mom", now)
+        old.taskQueries.insertCompletion("c1", "t1", "mom", "g3", now)
+        old.ledgerQueries.voidGroup("v1", "r2", "mom", now)
+        CacaoDatabase.Schema.migrate(driver, 3, CacaoDatabase.Schema.version)
+
+        val entries = CacaoDatabase(driver).ledgerQueries.entriesForChild("ann", listOf("savings")).executeAsList()
+        assertEquals(setOf("s:2026-11-01", "s:2026-11-02", "t1"), entries.map { it.id }.toSet())
+        assertEquals(entries.map { it.id }, entries.map { it.group_id })
+        assertEquals("the same record is void", 60L, CacaoDatabase(driver).ledgerQueries.balance("ann", "savings").executeAsOne())
+    }
+
+    @Test
     fun migratesV1ToCurrent() {
         val driver = v1Driver()
         CacaoDatabase.Schema.migrate(driver, 1, CacaoDatabase.Schema.version)
@@ -83,6 +104,6 @@ class SchemaTest {
         migrated.ledgerQueries.insertMember("c1", "child", "小安", "2017-03-12", "peach", null, now, now)
         migrated.taskQueries.insertProposal("tp1", "c1", "洗碗", now, now)
         assertEquals(1, migrated.taskQueries.proposalsAll().executeAsList().size)
-        assertEquals(3L, CacaoDatabase.Schema.version)
+        assertEquals(4L, CacaoDatabase.Schema.version)
     }
 }

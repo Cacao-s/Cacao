@@ -35,6 +35,8 @@ targets:
       - path: Cacao
       - path: ../shared/db
         buildPhase: resources
+      - path: ../shared/sync/merge.sql
+        buildPhase: resources
       - path: ../shared/animations/celebrate.json
         buildPhase: resources
       - path: ../shared/sounds/celebrate.wav

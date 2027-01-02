@@ -5,8 +5,10 @@ import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.ruru.cacao.BuildConfig
 import com.ruru.cacao.db.CacaoDatabase
+import com.ruru.cacao.sync.FamilyMerge
 import java.io.File
 import java.time.Instant
 
@@ -17,6 +19,7 @@ sealed interface ImportResult {
     data object WrongPassword : ImportResult
     data object TooNew : ImportResult
     data object Corrupted : ImportResult
+    data object OtherFamily : ImportResult
 }
 
 /** 產生備份、匯出、匯入（整個覆蓋，覆蓋前先在手機裡留一份目前資料） */
@@ -25,11 +28,17 @@ class BackupManager(private val context: Context, private val driver: SqlDriver)
     private val dbFile: File get() = context.getDatabasePath(DB_NAME)
     private val preImport: File get() = File(context.filesDir, "pre-import.cacao")
 
-    /** `VACUUM INTO` 產生完整快照（App 執行中也能做，避開 -wal 不完整） */
+    /** 產生完整快照（App 執行中也能做）：交易鎖住寫入，把資料庫和還沒寫回去的 -wal 一起複製，再合成一個檔 */
     fun snapshot(password: String? = null): ByteArray {
         val temp = File(context.cacheDir, "snapshot-${System.nanoTime()}.db")
         try {
-            driver.execute(null, "VACUUM INTO '${temp.absolutePath.replace("'", "''")}'", 0)
+            CacaoDatabase(driver).transaction {
+                dbFile.copyTo(temp)
+                File(dbFile.path + "-wal").takeIf { it.exists() }?.copyTo(File(temp.path + "-wal"))
+            }
+            SQLiteDatabase.openDatabase(temp.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.rawQuery("PRAGMA journal_mode = DELETE", null).use { it.moveToFirst() }
+            }
             val manifest = BackupManifest(
                 schemaVersion = CacaoDatabase.Schema.version,
                 appVersion = BuildConfig.VERSION_NAME,
@@ -37,7 +46,7 @@ class BackupManager(private val context: Context, private val driver: SqlDriver)
             )
             return BackupCodec.pack(temp.readBytes(), manifest, password)
         } finally {
-            temp.delete()
+            SQLiteDatabase.deleteDatabase(temp)
         }
     }
 
@@ -51,7 +60,23 @@ class BackupManager(private val context: Context, private val driver: SqlDriver)
     fun hasPreImportBackup(): Boolean = preImport.exists()
 
     /** 檢查後才取代；成功時呼叫端要重新啟動 App */
-    fun import(bytes: ByteArray, password: String?): ImportResult {
+    fun import(bytes: ByteArray, password: String?): ImportResult = withCandidate(bytes, password) { candidate ->
+        preImport.writeBytes(snapshot())
+        driver.close()
+        File(dbFile.path + "-wal").delete()
+        File(dbFile.path + "-shm").delete()
+        candidate.copyTo(dbFile, overwrite = true)
+        ImportResult.Ok
+    }
+
+    /** Adds what another phone of the same family has recorded. */
+    fun merge(bytes: ByteArray, password: String?): ImportResult = withCandidate(bytes, password) { candidate ->
+        AndroidSqliteDriver(CacaoDatabase.Schema, context, candidate.path).use { CacaoDatabase(it).memberQueries.countActive().executeAsOne() }
+        val script = context.assets.open("merge.sql").use { it.readBytes().decodeToString() }
+        if (FamilyMerge(driver, script).merge(candidate)) ImportResult.Ok else ImportResult.OtherFamily
+    }
+
+    private fun withCandidate(bytes: ByteArray, password: String?, use: (File) -> ImportResult): ImportResult {
         val db = when (val r = BackupCodec.unpack(bytes, password, CacaoDatabase.Schema.version)) {
             is UnpackResult.Ok -> r.database
             UnpackResult.NotCacao -> return ImportResult.NotCacao
@@ -59,18 +84,13 @@ class BackupManager(private val context: Context, private val driver: SqlDriver)
             UnpackResult.WrongPassword -> return ImportResult.WrongPassword
             is UnpackResult.TooNew -> return ImportResult.TooNew
         }
-        val candidate = File(context.cacheDir, "import-candidate.db").apply { writeBytes(db) }
-        if (!integrityOk(candidate)) {
-            candidate.delete()
-            return ImportResult.Corrupted
+        val candidate = File(context.cacheDir, "import-candidate.db")
+        try {
+            candidate.writeBytes(db)
+            return if (integrityOk(candidate)) use(candidate) else ImportResult.Corrupted
+        } finally {
+            SQLiteDatabase.deleteDatabase(candidate)
         }
-        preImport.writeBytes(snapshot())
-        driver.close()
-        File(dbFile.path + "-wal").delete()
-        File(dbFile.path + "-shm").delete()
-        candidate.copyTo(dbFile, overwrite = true)
-        candidate.delete()
-        return ImportResult.Ok
     }
 
     /** 把匯入前的資料還原回來 */

@@ -48,8 +48,8 @@ class TaskRepository(
         if (task.deleted_at != null) return TaskResult.Invalid
         if (queries.isCompleted(taskId).executeAsOne() > 0) return TaskResult.AlreadyDone
         db.transaction {
-            val group = ledger.addTaskReward(task.child_id, task.reward_amount, task.issuer_id, verifiedBy, task.title)
-            queries.insertCompletion(UUID.randomUUID().toString(), taskId, verifiedBy, group, now())
+            ledger.addTaskReward(task, verifiedBy)
+            queries.insertCompletion(taskId, taskId, verifiedBy, taskId, now())
         }
         return TaskResult.Ok
     }
@@ -88,7 +88,7 @@ class TaskRepository(
         if (p.deleted_at != null || reward <= 0) return TaskResult.Invalid
         val time = now()
         db.transaction {
-            queries.insert(UUID.randomUUID().toString(), UUID.randomUUID().toString(), p.child_id, p.title, reward, issuerId, p.child_id, time, time)
+            queries.insert(proposalId, proposalId, p.child_id, p.title, reward, issuerId, p.child_id, time, time)
             queries.softDeleteProposal(time, time, proposalId)
         }
         return TaskResult.Ok

@@ -37,7 +37,8 @@ struct GoalRepository {
           WHERE g.child_id = ? ORDER BY e.created_at, e.rowid
           """, arguments: [childId]), by: \.goalId)
     let goals = try Goal.fetchAll(
-      db, sql: "SELECT * FROM goal WHERE child_id = ? ORDER BY priority", arguments: [childId])
+      db, sql: "SELECT * FROM goal WHERE child_id = ? ORDER BY priority, created_at",
+      arguments: [childId])
     return goals.map { goal in
       let relevant = (events[goal.id] ?? []).filter { event in
         event.kind != "target_changed"
@@ -70,7 +71,9 @@ struct GoalRepository {
     let progress = try LedgerRepository.balances(db, childId).goals
     let states = Dictionary(uniqueKeysWithValues: try states(db, childId).map { ($0.id, $0) })
     return try Goal.fetchAll(
-      db, sql: "SELECT * FROM goal WHERE child_id = ? AND deleted_at IS NULL ORDER BY priority",
+      db,
+      sql:
+        "SELECT * FROM goal WHERE child_id = ? AND deleted_at IS NULL ORDER BY priority, created_at",
       arguments: [childId]
     ).map { GoalView(goal: $0, state: states[$0.id]!, progress: progress[$0.id]) }
   }

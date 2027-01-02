@@ -163,23 +163,20 @@ struct LedgerRepository {
       let savings = rows.filter { $0["account"] == "savings" }.reduce(0) {
         $0 + ($1["amount"] as Int)
       }
-      guard try Self.balances(db, childId).savings - savings >= 0 else { return .wouldGoNegative }
+      guard try savings <= 0 || Self.balances(db, childId).savings >= savings else {
+        return .wouldGoNegative
+      }
       try db.execute(
         sql: "INSERT INTO ledger_void(id, group_id, voided_by, created_at) VALUES (?, ?, ?, ?)",
-        arguments: [newId(), groupId, voidedBy, clock.timestamp()])
+        arguments: [groupId, groupId, voidedBy, clock.timestamp()])
       return .ok
     }
   }
 
-  func addTaskReward(
-    _ db: Database, childId: String, amount: Int, issuerId: String, verifiedBy: String,
-    title: String
-  ) throws -> String {
-    let group = newId()
+  func addTaskReward(_ db: Database, _ task: ChoreTask, verifiedBy: String) throws {
     try insert(
-      db, group, childId, .savings, "income_task", amount, sourceId: issuerId, note: title,
-      recordedBy: verifiedBy)
-    return group
+      db, id: task.id, task.id, task.childId, .savings, "income_task", task.rewardAmount,
+      sourceId: task.issuerId, note: task.title, recordedBy: verifiedBy)
   }
 
   func payoutForGoal(
@@ -202,9 +199,9 @@ struct LedgerRepository {
   }
 
   private func insert(
-    _ db: Database, _ group: String, _ childId: String, _ account: Account, _ kind: String,
-    _ amount: Int, sourceId: String? = nil, goalId: String? = nil, note: String? = nil,
-    message: String? = nil, recordedBy: String
+    _ db: Database, id: String = newId(), _ group: String, _ childId: String, _ account: Account,
+    _ kind: String, _ amount: Int, sourceId: String? = nil, goalId: String? = nil,
+    note: String? = nil, message: String? = nil, recordedBy: String
   ) throws {
     try db.execute(
       sql: """
@@ -213,7 +210,7 @@ struct LedgerRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
       arguments: [
-        newId(), group, childId, account.rawValue, kind, amount, clock.today().description,
+        id, group, childId, account.rawValue, kind, amount, clock.today().description,
         sourceId, goalId, note.flatMap { $0.isBlank ? nil : $0 },
         message.flatMap { $0.isBlank ? nil : $0 }, recordedBy, clock.timestamp(),
       ])

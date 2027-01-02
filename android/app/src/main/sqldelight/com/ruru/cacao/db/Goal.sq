@@ -3,10 +3,10 @@ INSERT INTO goal(id, child_id, name, target_amount, priority, fill_enabled, crea
 VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?);
 
 forChild:
-SELECT * FROM goal WHERE child_id = ? AND deleted_at IS NULL ORDER BY priority;
+SELECT * FROM goal WHERE child_id = ? AND deleted_at IS NULL ORDER BY priority, created_at;
 
 allForChild:
-SELECT * FROM goal WHERE child_id = ? ORDER BY priority;
+SELECT * FROM goal WHERE child_id = ? ORDER BY priority, created_at;
 
 byId:
 SELECT * FROM goal WHERE id = ?;

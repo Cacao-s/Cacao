@@ -54,6 +54,9 @@ class AllowanceRepositoryTest {
             ledger.entries(kid).map { it.occurred_on },
         )
         assertEquals("再開一次不會重複發", 0, allowance.backfillAll())
+        val first = ledger.entries(kid).last()
+        assertEquals("the iPhone app uses the same id", "${allowance.schedules(kid).single().id}:2026-11-02", first.id)
+        assertEquals(first.id, first.group_id)
     }
 
     @Test

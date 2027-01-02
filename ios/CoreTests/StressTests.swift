@@ -24,7 +24,8 @@ struct StressTests {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try FileManager.default.copyItem(
       at: URL(filePath: family!), to: folder.appending(path: "cacao.db"))
-    let backups = try BackupManager(directory: folder, migrations: migrations, appVersion: "stress")
+    let backups = try BackupManager(
+      directory: folder, migrations: migrations, merge: mergeScript, appVersion: "stress")
     let db = backups.database
     let members = MemberRepository(db: db)
     let ledger = LedgerRepository(db: db)

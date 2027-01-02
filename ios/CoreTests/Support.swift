@@ -6,9 +6,11 @@ let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLa
 
 func shared(_ path: String) -> URL { repository.appending(path: "shared/\(path)") }
 
-let migrations: [String] = ["001_init", "002_task_proposal", "003_elder_side"].map {
+let migrations: [String] = AppDatabase.migrationNames.map {
   try! String(contentsOf: shared("db/\($0).sql"), encoding: .utf8)
 }
+
+let mergeScript = try! String(contentsOf: shared("sync/merge.sql"), encoding: .utf8)
 
 func day(_ text: String) -> LocalDate { LocalDate(text)! }
 

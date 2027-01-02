@@ -77,7 +77,7 @@ class AllowanceRepository(
         val time = now()
         db.transaction {
             dates.forEach { due ->
-                val id = UUID.randomUUID().toString()
+                val id = "$scheduleId:$due"
                 db.ledgerQueries.insertAllowanceEntry(id, id, s.child_id, s.amount, due.toString(), s.source_id, s.id, due.toString(), time)
             }
         }

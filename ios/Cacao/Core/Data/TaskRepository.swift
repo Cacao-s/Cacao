@@ -21,7 +21,7 @@ struct TaskRepository {
       let batch = newId()
       for childId in Set(childIds) {
         try insert(
-          db, batch: batch, childId: childId, title: title.trimmed, reward: reward,
+          db, id: newId(), batch: batch, childId: childId, title: title.trimmed, reward: reward,
           issuerId: issuerId, createdBy: createdBy)
       }
     }
@@ -53,14 +53,12 @@ struct TaskRepository {
 
   func complete(_ taskId: String, verifiedBy: String) -> TaskResult {
     change(taskId) { db, task in
-      let group = try ledger.addTaskReward(
-        db, childId: task.childId, amount: task.rewardAmount, issuerId: task.issuerId,
-        verifiedBy: verifiedBy, title: task.title)
+      try ledger.addTaskReward(db, task, verifiedBy: verifiedBy)
       try db.execute(
         sql: """
           INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at)
           VALUES (?, ?, ?, ?, ?)
-          """, arguments: [newId(), taskId, verifiedBy, group, clock.timestamp()])
+          """, arguments: [taskId, taskId, verifiedBy, taskId, clock.timestamp()])
     }
   }
 
@@ -114,8 +112,8 @@ struct TaskRepository {
         proposal.deletedAt == nil
       else { return .invalid }
       try insert(
-        db, batch: newId(), childId: proposal.childId, title: proposal.title, reward: reward,
-        issuerId: issuerId, createdBy: proposal.childId)
+        db, id: proposalId, batch: proposalId, childId: proposal.childId, title: proposal.title,
+        reward: reward, issuerId: issuerId, createdBy: proposal.childId)
       try softDelete(db, "task_proposal", proposalId)
       return .ok
     }
@@ -142,8 +140,8 @@ struct TaskRepository {
   }
 
   private func insert(
-    _ db: Database, batch: String, childId: String, title: String, reward: Int, issuerId: String,
-    createdBy: String
+    _ db: Database, id: String, batch: String, childId: String, title: String, reward: Int,
+    issuerId: String, createdBy: String
   ) throws {
     let time = clock.timestamp()
     try db.execute(
@@ -151,7 +149,7 @@ struct TaskRepository {
         INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by,
           created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, arguments: [newId(), batch, childId, title, reward, issuerId, createdBy, time, time])
+        """, arguments: [id, batch, childId, title, reward, issuerId, createdBy, time, time])
   }
 
   private func softDelete(_ db: Database, _ table: String, _ id: String) throws {

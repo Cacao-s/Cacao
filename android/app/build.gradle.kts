@@ -76,7 +76,7 @@ android {
     }
 
     // 動畫與音效共用 shared/（D-22）
-    sourceSets["main"].assets.srcDirs(sharedDir.resolve("animations"), sharedDir.resolve("sounds"))
+    sourceSets["main"].assets.srcDirs(sharedDir.resolve("animations"), sharedDir.resolve("sounds"), sharedDir.resolve("sync"))
 
     testOptions {
         unitTests.isIncludeAndroidResources = true

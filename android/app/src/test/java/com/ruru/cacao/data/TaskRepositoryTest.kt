@@ -47,6 +47,8 @@ class TaskRepositoryTest {
         assertEquals("小明那份不受影響", 0, ledger.balances(ben).savings)
         assertEquals(grandpa, ledger.entries(ann).single().source_id)
         assertEquals("income_task", ledger.entries(ann).single().kind)
+        assertEquals("the iPhone app uses the same id", annTask.id, ledger.entries(ann).single().id)
+        assertEquals(annTask.id, ledger.entries(ann).single().group_id)
         assertEquals(0, tasks.pending(ann).size)
         assertEquals(mom, tasks.completed(ann).single().verified_by)
 

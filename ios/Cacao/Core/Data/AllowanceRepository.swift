@@ -78,9 +78,9 @@ struct AllowanceRepository {
   }
 
   func delete(_ scheduleId: String) {
-    let time = clock.timestamp()
     db.write { db in
       _ = try backfill(db, scheduleId)
+      let time = clock.timestamp()
       try db.execute(
         sql: "UPDATE allowance_schedule SET deleted_at = ?, updated_at = ? WHERE id = ?",
         arguments: [time, time, scheduleId])
@@ -113,7 +113,7 @@ struct AllowanceRepository {
       activeFrom: activeFrom,
       from: try lastDue(db, scheduleId)?.adding(days: 1) ?? activeFrom, to: clock.today())
     for due in dates {
-      let id = newId()
+      let id = "\(scheduleId):\(due)"
       try db.execute(
         sql: """
           INSERT OR IGNORE INTO ledger_entry(id, group_id, child_id, account, kind, amount,

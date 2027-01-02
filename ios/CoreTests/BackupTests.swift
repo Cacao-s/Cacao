@@ -38,7 +38,8 @@ struct BackupManagerTests {
   var members: MemberRepository { MemberRepository(db: manager.database) }
 
   init() throws {
-    manager = try BackupManager(directory: directory, migrations: migrations, appVersion: "1.0.0")
+    manager = try BackupManager(
+      directory: directory, migrations: migrations, merge: mergeScript, appVersion: "1.0.0")
   }
 
   @Test func restoreReplacesEverythingAndCanBeUndone() throws {
@@ -61,7 +62,8 @@ struct BackupManagerTests {
     _ = members.createParent(name: "媽媽", pin: "1234")
     let broken = try BackupCodec.pack(
       database: Data("SQLite format 3\0 fake".utf8),
-      manifest: BackupManifest(schemaVersion: 3, appVersion: "1", createdAt: ""), password: nil)
+      manifest: BackupManifest(
+        schemaVersion: AppDatabase.schemaVersion, appVersion: "1", createdAt: ""), password: nil)
     #expect(throws: BackupError.notCacao) { try manager.restore(broken, password: nil) }
     #expect(members.members().map(\.name) == ["媽媽"])
     #expect(!manager.hasPreImportBackup)
@@ -89,9 +91,9 @@ struct BackupManagerTests {
     _ = LedgerRepository(db: manager.database).addIncome(
       childId: child, amount: 1500, sourceId: mom, recordedBy: mom)
     let out = URL(filePath: folder)
-    try manager.snapshot().write(to: out.appending(path: "ios-v3.cacao"))
+    try manager.snapshot().write(to: out.appending(path: "ios-plain.cacao"))
     try manager.snapshot(password: "cacao-pw").write(
-      to: out.appending(path: "ios-v3-password.cacao"))
+      to: out.appending(path: "ios-password.cacao"))
   }
 }
 

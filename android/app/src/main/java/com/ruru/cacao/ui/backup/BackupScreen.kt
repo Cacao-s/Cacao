@@ -73,7 +73,7 @@ private fun ImportResult.message(): Int? = when (this) {
     ImportResult.Ok, ImportResult.NeedsPassword -> null
     ImportResult.WrongPassword -> R.string.import_wrong_password
     ImportResult.TooNew -> R.string.import_too_new
-    ImportResult.NotCacao, ImportResult.Corrupted -> R.string.import_not_cacao
+    ImportResult.NotCacao, ImportResult.Corrupted, ImportResult.OtherFamily -> R.string.import_not_cacao
 }
 
 fun startImport(vm: AppViewModel, state: ImportState, bytes: ByteArray) {

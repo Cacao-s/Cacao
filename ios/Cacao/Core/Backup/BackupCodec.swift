@@ -21,7 +21,7 @@ struct KdfParams: Codable, Equatable, Sendable {
 }
 
 enum BackupError: Error, Equatable {
-  case notCacao, needsPassword, wrongPassword, tooNew
+  case notCacao, needsPassword, wrongPassword, tooNew, otherFamily
 }
 
 enum BackupCodec {

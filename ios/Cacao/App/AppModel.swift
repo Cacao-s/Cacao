@@ -43,7 +43,7 @@ final class AppModel {
   ) {
     self.preferences = preferences
     self.clock = clock
-    let migrations = ["001_init", "002_task_proposal", "003_elder_side"].map { name in
+    func sql(_ name: String) -> String {
       guard let url = Bundle.main.url(forResource: name, withExtension: "sql"),
         let sql = try? String(contentsOf: url, encoding: .utf8)
       else { fatalError("Missing \(name).sql") }
@@ -51,7 +51,7 @@ final class AppModel {
     }
     do {
       backups = try BackupManager(
-        directory: directory, migrations: migrations,
+        directory: directory, migrations: AppDatabase.migrationNames.map(sql), merge: sql("merge"),
         appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
           as? String ?? "")
     } catch {

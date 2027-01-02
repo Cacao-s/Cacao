@@ -3,6 +3,7 @@ package com.ruru.cacao.data
 import com.ruru.cacao.db.CacaoDatabase
 import com.ruru.cacao.db.EntriesForChild
 import com.ruru.cacao.db.LatestGift
+import com.ruru.cacao.db.Task
 import com.ruru.cacao.domain.Account
 import com.ruru.cacao.domain.BalanceCalculator
 import com.ruru.cacao.domain.Balances
@@ -99,12 +100,9 @@ class LedgerRepository(
         goalsDone = queries.goalsCompletedBetween(childId, from.toString(), to.toString()).executeAsOne(),
     )
 
-    /** 任務獎勵入帳存款，來源是出題人；回傳 group_id */
-    internal fun addTaskReward(childId: String, amount: Long, issuerId: String, verifiedBy: String, title: String): String {
-        val group = UUID.randomUUID().toString()
-        insert(group, childId, Account.SAVINGS, "income_task", amount, issuerId, null, title, null, verifiedBy)
-        return group
-    }
+    /** 任務獎勵入帳存款，來源是出題人 */
+    internal fun addTaskReward(task: Task, verifiedBy: String) =
+        insert(task.id, task.child_id, Account.SAVINGS, "income_task", task.reward_amount, task.issuer_id, null, task.title, null, verifiedBy, id = task.id)
 
     /** 目標出金：額度檢查由 GoalRepository 負責（鎖住的錢），回傳 group_id */
     internal fun payoutForGoal(childId: String, amount: Long, recordedBy: String, note: String?, goalId: String): String {
@@ -119,8 +117,8 @@ class LedgerRepository(
         val groupLines = queries.groupEntries(groupId).executeAsList()
         val childId = groupLines.firstOrNull()?.child_id ?: return LedgerResult.Ok
         val savingsChange = groupLines.filter { it.account == "savings" }.sumOf { it.amount }
-        if (balances(childId).savings - savingsChange < 0) return LedgerResult.WouldGoNegative
-        queries.voidGroup(UUID.randomUUID().toString(), groupId, voidedBy, now())
+        if (savingsChange > 0 && balances(childId).savings < savingsChange) return LedgerResult.WouldGoNegative
+        queries.voidGroup(groupId, groupId, voidedBy, now())
         return LedgerResult.Ok
     }
 
@@ -131,9 +129,10 @@ class LedgerRepository(
     private fun insert(
         group: String, childId: String, account: Account, kind: String, amount: Long,
         sourceId: String?, goalId: String?, note: String?, message: String?, recordedBy: String,
+        id: String = UUID.randomUUID().toString(),
     ) {
         queries.insertEntry(
-            id = UUID.randomUUID().toString(),
+            id = id,
             group_id = group,
             child_id = childId,
             account = account.name.lowercase(),

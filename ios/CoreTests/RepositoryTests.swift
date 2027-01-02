@@ -46,11 +46,48 @@ struct SchemaTests {
     #expect(MemberRepository(db: try upgrade(old)).elderSides().isEmpty)
   }
 
+  @Test func oldRecordsGetTheIdsNewOnesUse() throws {
+    let old = try version1()
+    try add(old, "mom", "parent")
+    try old.write {
+      try $0.execute(
+        sql: """
+          INSERT INTO member(id, role, name, birthday, avatar_color, created_at, updated_at)
+            VALUES ('ann', 'child', 'ann', '2017-03-12', 'mint', '', '');
+          INSERT INTO allowance_schedule(id, child_id, source_id, amount, period, active_from,
+            created_at, updated_at) VALUES ('s', 'ann', 'mom', 10, 'daily', '2026-11-01', '', '');
+          INSERT INTO task(id, batch_id, child_id, title, reward_amount, issuer_id, created_by,
+            created_at, updated_at)
+            VALUES ('t1', 'b', 'ann', 't', 50, 'mom', 'mom', '', ''),
+              ('t2', 'b', 'ann', 't', 50, 'mom', 'mom', '', '');
+          INSERT INTO ledger_entry(id, group_id, child_id, account, kind, amount, occurred_on,
+            allowance_id, allowance_due, created_at)
+            VALUES ('r1', 'r1', 'ann', 'savings', 'income_allowance', 10, '', 's', '2026-11-01', ''),
+              ('r2', 'r2', 'ann', 'savings', 'income_allowance', 10, '', 's', '2026-11-02', ''),
+              ('r3', 'g3', 'ann', 'savings', 'income_task', 50, '', NULL, NULL, ''),
+              ('r4', 'g4', 'ann', 'savings', 'income_task', 50, '', NULL, NULL, ''),
+              ('r5', 'g5', 'ann', 'savings', 'income_onetime', 7, '', NULL, NULL, '');
+          INSERT INTO task_completion(id, task_id, verified_by, ledger_group_id, completed_at)
+            VALUES ('c1', 't1', 'mom', 'g3', ''), ('c2', 't2', 'mom', 'g4', '');
+          INSERT INTO ledger_void(id, group_id, voided_by, created_at)
+            VALUES ('v1', 'r2', 'mom', ''), ('v2', 'g4', 'mom', ''), ('v3', 'g5', 'mom', '');
+          """)
+    }
+    let db = try upgrade(old)
+    func ids(_ sql: String) -> [String] { db.read { try! String.fetchAll($0, sql: sql) } }
+    let fixed = ["s:2026-11-01", "s:2026-11-02", "t1", "t2"]
+    #expect(ids("SELECT id FROM ledger_entry ORDER BY created_at, id") == ["r5"] + fixed)
+    #expect(ids("SELECT group_id FROM ledger_entry ORDER BY group_id") == ["g5"] + fixed)
+    #expect(ids("SELECT id || ledger_group_id FROM task_completion") == ["t1t1", "t2t2"])
+    #expect(ids("SELECT id FROM ledger_void ORDER BY id") == ["g5", "s:2026-11-02", "t2"])
+    #expect(LedgerRepository(db: db).balances("ann").savings == 60, "the same records are void")
+  }
+
   @Test func versionMatchesTheSharedSQL() throws {
     let files = try FileManager.default.contentsOfDirectory(atPath: shared("db").path)
     #expect(files.filter { $0.hasSuffix(".sql") }.count == AppDatabase.schemaVersion)
     let db = try AppDatabase(path: nil, migrations: migrations)
-    #expect(db.read { try! Int.fetchOne($0, sql: "PRAGMA user_version") } == 3)
+    #expect(db.read { try! Int.fetchOne($0, sql: "PRAGMA user_version") } == 4)
   }
 }
 
@@ -338,6 +375,8 @@ struct TaskTests {
     let entry = try #require(family.ledger.entries(family.ann).first)
     #expect(entry.sourceId == family.grandpa)
     #expect(entry.kind == "income_task")
+    #expect(entry.id == task.id, "the Android app uses the same id")
+    #expect(entry.groupId == task.id)
     #expect(family.tasks.complete(task.id, verifiedBy: family.mom) == .alreadyDone)
     #expect(family.ledger.balances(family.ann).savings == 100)
   }
@@ -418,12 +457,16 @@ struct AllowanceTests {
   private var savings: Int { family.ledger.balances(family.ann).savings }
   private var dates: [String] { family.ledger.entries(family.ann).map(\.occurredOn) }
 
-  @Test func missedDaysArePaidOnTheirOwnDates() {
+  @Test func missedDaysArePaidOnTheirOwnDates() throws {
     #expect(create(100, .weekly, weekday: 1))
     #expect(savings == 100)
     today.move(to: "2026-11-20")
     #expect(family.allowance.backfillAll() == 2)
     #expect(dates == ["2026-11-16", "2026-11-09", "2026-11-02"])
+    let schedule = try #require(family.allowance.schedules(family.ann).first)
+    let first = try #require(family.ledger.entries(family.ann).last)
+    #expect(first.id == "\(schedule.id):2026-11-02", "the Android app uses the same id")
+    #expect(first.groupId == first.id)
     #expect(family.allowance.backfillAll() == 0)
   }
 
